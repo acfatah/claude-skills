@@ -39,3 +39,32 @@ test('a bare line loses its plus signs, and widths never change', () => {
 test('unicode already in the block, and = lines, stay as they are', () => {
   expect(toUnicode('┌─┐ ==> a')).toBe('┌─┐ ==> a')
 })
+
+test('a label inside a line, across and down', () => {
+  expect(
+    draw(
+      'agent --> needs human? --no--> continue',
+      '              |',
+      '             yes',
+      '              v',
+      '  ^',
+      ' up',
+      '  |',
+    ),
+  ).toEqual([
+    'agent ──▶ needs human? ──no──▶ continue',
+    '              │',
+    '             yes',
+    '              ▼',
+    '  ▲',
+    ' up',
+    '  │',
+  ])
+  expect(draw('a <--yes-- b')).toEqual(['a ◀──yes── b'])
+})
+
+test('a word between dashes that is not inside a line stays text', () => {
+  const text = 'x--no-->y --force-- a-b-c --dry-run'
+  expect(toUnicode(text)).toBe(text)
+  expect(toUnicode('word\n v')).toBe('word\n v')
+})
