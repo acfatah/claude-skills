@@ -326,7 +326,12 @@ Gotchas:
 - **A `-` or `+` touching a letter or digit is text.** `formal-letter`,
   `x->y`, `--force` and `C++` stay as written, so a line drawn right up to
   a word, as in `+--memo`, stays ASCII too. Leave a space between a line
-  and its label.
+  and its label. The exception is a one-word label set inside an arrow,
+  `--no-->` or `<--yes--`, with two dashes or more on each side: it draws
+  as `──no──▶`. Without an arrowhead, `--force--` stays text.
+- **A label can sit inside a vertical arrow.** A `v` or `^` with one word
+  between it and its `|`, as in `|`, `yes`, `v`, still becomes `▼` or
+  `▲`.
 - **A lone `|` is always a line.** Inside a diagram fence, `a | b` draws
   as `a │ b`.
 - **Light lines only.** ASCII has one line style, so heavy, double and

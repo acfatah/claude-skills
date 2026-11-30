@@ -5,7 +5,9 @@
 // Only lines change: `-` runs, `|`, `+` junctions, a backtick tree corner
 // and the arrowheads on a line. Each junction takes its glyph from its
 // neighbours. Text is left as written: a `-` or `+` that touches a letter or
-// a digit, such as `formal-letter`, `x->y` or `C++`, is not a line.
+// a digit, such as `formal-letter`, `x->y` or `C++`, is not a line. A label
+// set inside a line is the one exception: in `--no-->` the dashes on both
+// sides of `no` are line, and a `v` under `yes` under a `|` is an arrowhead.
 
 // Up, down, left, right: which neighbours a cell joins.
 type Joins = { u: boolean; d: boolean; l: boolean; r: boolean }
@@ -41,6 +43,23 @@ export const toUnicode = (text: string): string => {
   // before it and `>` after it, that has two dashes, a `+` or an arrowhead,
   // and touches no letter or digit at either end.
   const line = rows.map(row => row.map(() => false))
+  // A one-word label inside a line, `--no-->` or `<--yes--`: two dashes or
+  // more on each side, an arrowhead at one end at least, and no letter or
+  // digit beyond either end. Without the arrowhead, `--force--` is text.
+  const LABELLED = /(?<![\p{L}\p{N}_])(<?-{2,})[\p{L}\p{N}_]+(-{2,}>?)(?![\p{L}\p{N}_])/gu
+  rows.forEach((row, r) => {
+    const cells = row.join('')
+    for (const m of cells.matchAll(LABELLED)) {
+      if (!m[1]!.startsWith('<') && !m[2]!.endsWith('>')) continue
+      // Count in code points, as the rows do.
+      const start = [...cells.slice(0, m.index)].length
+      const left = m[1]!.length
+      const right = m[2]!.length
+      const end = start + [...m[0]].length
+      for (let c = start; c < start + left; c++) line[r]![c] = true
+      for (let c = end - right; c < end; c++) line[r]![c] = true
+    }
+  })
   rows.forEach((row, r) => {
     let c = 0
     while (c < row.length) {
@@ -71,10 +90,13 @@ export const toUnicode = (text: string): string => {
   // `^` and `v` are arrowheads when they sit on a vertical line and touch no
   // letter or digit beside them.
   const loneLetter = (r: number, c: number) => !isWord(at(r, c - 1)) && !isWord(at(r, c + 1))
-  const upArrow = (r: number, c: number) =>
-    at(r, c) === '^' && loneLetter(r, c) && (at(r + 1, c) === '|' || at(r + 1, c) === '+')
-  const downArrow = (r: number, c: number) =>
-    at(r, c) === 'v' && loneLetter(r, c) && (at(r - 1, c) === '|' || at(r - 1, c) === '+')
+  // A label may sit between the arrowhead and its line, as `yes` does in
+  // `|`, `yes`, `v`.
+  const stroke = (r: number, c: number) => at(r, c) === '|' || at(r, c) === '+'
+  const strokeNext = (r: number, c: number, step: number) =>
+    stroke(r + step, c) || (isWord(at(r + step, c)) && stroke(r + 2 * step, c))
+  const upArrow = (r: number, c: number) => at(r, c) === '^' && loneLetter(r, c) && strokeNext(r, c, 1)
+  const downArrow = (r: number, c: number) => at(r, c) === 'v' && loneLetter(r, c) && strokeNext(r, c, -1)
   // A neighbour that carries a vertical line into this cell.
   const joinsUp = (r: number, c: number) => {
     const ch = at(r - 1, c)
