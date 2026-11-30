@@ -31,7 +31,8 @@ feature you can turn on or off on its own:
   `-` runs become `─`, `|` becomes `│`, each `+` and the `` ` `` of a
   `` `-- `` takes the corner or junction its neighbours call for (`┌`,
   `├`, `┼`, `└`), and `>`, `<`, `^` and `v` on a line become `▶ ◀ ▲ ▼`.
-  It is drawn as a `text` code block.
+  A box edge drawn with `=`, as in `+====+`, becomes a double line on
+  single sides: `╒═══╕`, `╘═╤═╛`. It is drawn as a `text` code block.
 
 Replies the mod has nothing to change in are left to the built-in renderer.
 
@@ -258,7 +259,8 @@ bun mods/reply-style/bench/table.bench.ts
   and setext headings, code fences, diagram fences, ordered lists, table
   delimiter rows, which line breaks are joined, and each switch.
   `hooks/diagram.test.ts` checks the ASCII to Unicode conversion: boxes,
-  arrows, trees, labels left as text, and that widths never change.
+  `=` box edges, arrows, trees, labels left as text, and that widths
+  never change.
   `hooks/command.test.ts` checks the command's arguments.
 - **The benchmark** prints the time per render for a 3-row table, a 40-row
   table, a 30-item nested list and a reply with neither, then the rows
@@ -334,9 +336,10 @@ Gotchas:
   `▲`.
 - **A lone `|` is always a line.** Inside a diagram fence, `a | b` draws
   as `a │ b`.
-- **Light lines only.** ASCII has one line style, so heavy, double and
-  dashed lines are never drawn; `=`, `.`, `'`, `/` and `\` stay as
-  written.
+- **Double edges need a `+`.** A run of `=` is drawn as `═` only when
+  it holds a `+`, as a box edge does, so `a == b` and `==>` stay text.
+  The sides stay single, since `|` has no double form in ASCII.
+- **No heavy or dashed lines.** `.`, `'`, `/` and `\` stay as written.
 - **The stored reply stays ASCII.** Only the terminal shows Unicode; the
   transcript, and anything copied from it elsewhere, keep the ASCII.
 - **Diagram fences inside an ordered item stay ASCII.** As with bullets,
