@@ -1,6 +1,6 @@
 {
   "name": "reply-style",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Draw Claude's terminal replies in glow's style: compact tables, • bullets, glow-shaped headings, dim rules, prose capped at 75 columns, and ASCII diagrams redrawn in Unicode",
   "author": {
     "name": "Achmad F. Ibrahim"

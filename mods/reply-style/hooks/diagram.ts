@@ -2,8 +2,8 @@
 // cell, so the columns never move. No engine imports, so a test can run it
 // alone.
 //
-// Only lines change: `-` runs, `|`, `+` junctions, a backtick tree corner
-// and the arrowheads on a line. Each junction takes its glyph from its
+// Only lines change: `-` runs, `=` box edges, `|`, `+` junctions, a
+// backtick tree corner and the arrowheads on a line. Each junction takes its glyph from its
 // neighbours. Text is left as written: a `-` or `+` that touches a letter or
 // a digit, such as `formal-letter`, `x->y` or `C++`, is not a line. A label
 // set inside a line is the one exception: in `--no-->` the dashes on both
@@ -30,18 +30,40 @@ const GLYPH: Record<string, string> = {
   r: '─',
 }
 
+// A `+` or `|` beside a `=` edge: a double horizontal line on a single
+// vertical one, as in `+====+`.
+const DOUBLE: Record<string, string> = {
+  udlr: '╪',
+  udl: '╡',
+  udr: '╞',
+  ulr: '╧',
+  dlr: '╤',
+  ud: '│',
+  lr: '═',
+  ul: '╛',
+  ur: '╘',
+  dl: '╕',
+  dr: '╒',
+  u: '│',
+  d: '│',
+  l: '═',
+  r: '═',
+}
+
 const ALNUM = /[\p{L}\p{N}_]/u
 
-const glyph = (j: Joins) => GLYPH[`${j.u ? 'u' : ''}${j.d ? 'd' : ''}${j.l ? 'l' : ''}${j.r ? 'r' : ''}`]
+const glyph = (j: Joins, double = false) =>
+  (double ? DOUBLE : GLYPH)[`${j.u ? 'u' : ''}${j.d ? 'd' : ''}${j.l ? 'l' : ''}${j.r ? 'r' : ''}`]
 
 export const toUnicode = (text: string): string => {
   const rows = text.split('\n').map(l => [...l])
   const at = (r: number, c: number) => rows[r]?.[c] ?? ' '
   const isWord = (ch: string) => ALNUM.test(ch)
 
-  // Cells on a horizontal line: a run of `-` and `+`, with an optional `<`
-  // before it and `>` after it, that has two dashes, a `+` or an arrowhead,
-  // and touches no letter or digit at either end.
+  // Cells on a horizontal line: a run of `-`, `=` and `+`, with an optional
+  // `<` before it and `>` after it, that has two dashes, a `+` or an
+  // arrowhead, and touches no letter or digit at either end. A run with a
+  // `=` needs a `+` as well, so `a == b` and `==>` stay text.
   const line = rows.map(row => row.map(() => false))
   // A one-word label inside a line, `--no-->` or `<--yes--`: two dashes or
   // more on each side, an arrowhead at one end at least, and no letter or
@@ -63,22 +85,22 @@ export const toUnicode = (text: string): string => {
   rows.forEach((row, r) => {
     let c = 0
     while (c < row.length) {
-      if (row[c] !== '-' && row[c] !== '+' && row[c] !== '<') {
+      if (row[c] !== '-' && row[c] !== '=' && row[c] !== '+' && row[c] !== '<') {
         c++
         continue
       }
       let start = c
       let end = c
       if (row[end] === '<') end++
-      while (row[end] === '-' || row[end] === '+') end++
+      while (row[end] === '-' || row[end] === '=' || row[end] === '+') end++
       if (row[end] === '>') end++
       // A lone `<` or `>` with no dash is text, as is a run of `+` alone.
       const run = row.slice(start, end).join('')
       const dashes = run.split('-').length - 1
+      const equals = run.split('=').length - 1
       const arrow = run.startsWith('<') || run.endsWith('>')
       const ok =
-        dashes > 0 &&
-        (dashes >= 2 || run.includes('+') || arrow) &&
+        (equals > 0 ? run.includes('+') : dashes > 0 && (dashes >= 2 || run.includes('+') || arrow)) &&
         !isWord(at(r, start - 1)) &&
         !isWord(at(r, end))
       if (ok) for (; start < end; start++) line[r]![start] = true
@@ -110,12 +132,16 @@ export const toUnicode = (text: string): string => {
   }
   const joinsLeft = (r: number, c: number) => onLine(r, c - 1) && at(r, c - 1) !== '>'
   const joinsRight = (r: number, c: number) => onLine(r, c + 1) && at(r, c + 1) !== '<'
+  // A junction beside a `=` on a line takes the double glyph.
+  const double = (r: number, c: number) =>
+    (onLine(r, c - 1) && at(r, c - 1) === '=') || (onLine(r, c + 1) && at(r, c + 1) === '=')
 
   return rows
     .map((row, r) =>
       row
         .map((ch, c) => {
           if (ch === '-') return onLine(r, c) ? '─' : ch
+          if (ch === '=') return onLine(r, c) ? '═' : ch
           if (ch === '>') return onLine(r, c) ? '▶' : ch
           if (ch === '<') return onLine(r, c) ? '◀' : ch
           if (ch === '^') return upArrow(r, c) ? '▲' : ch
@@ -123,16 +149,17 @@ export const toUnicode = (text: string): string => {
           // A `|` is a whole vertical stroke, so `|--` is `├──` even at the
           // top or bottom of a tree; a tree's last corner is `` `-- `` or
           // `+--`.
-          if (ch === '|') return glyph({ u: true, d: true, l: joinsLeft(r, c), r: joinsRight(r, c) }) ?? ch
+          if (ch === '|') return glyph({ u: true, d: true, l: joinsLeft(r, c), r: joinsRight(r, c) }, double(r, c)) ?? ch
           if (ch === '+') {
             const h = onLine(r, c)
             const j = { u: joinsUp(r, c), d: joinsDown(r, c), l: h && joinsLeft(r, c), r: h && joinsRight(r, c) }
             const sides = [j.u, j.d, j.l, j.r].filter(Boolean).length
-            if (sides >= 2) return glyph(j) ?? ch
+            const dbl = double(r, c)
+            if (sides >= 2) return glyph(j, dbl) ?? ch
             // The end of a bare line, `+---+`, is still line; a `+` that
             // joins nothing, or only one vertical side, is text: `a + b`.
 
-            return h && (j.l || j.r) ? '─' : ch
+            return h && (j.l || j.r) ? (dbl ? '═' : '─') : ch
           }
           // A backtick before a line is a tree's last corner: `` `-- ``.
           if (ch === '`' && joinsRight(r, c)) return '└'

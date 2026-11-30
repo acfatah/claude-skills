@@ -68,3 +68,20 @@ test('a word between dashes that is not inside a line stays text', () => {
   expect(toUnicode(text)).toBe(text)
   expect(toUnicode('word\n v')).toBe('word\n v')
 })
+
+test('a box with = edges draws double lines on single sides', () => {
+  expect(draw('+=====+', '| gate|', '+==+==+', '   v', '+-----+', '| next|')).toEqual([
+    '╒═════╕',
+    '│ gate│',
+    '╘══╤══╛',
+    '   ▼',
+    '┌─────┐',
+    '│ next│',
+  ])
+  expect(draw('|==+==|', '   |')).toEqual(['╞══╤══╡', '   │'])
+})
+
+test('= without a + is text', () => {
+  const text = 'a == b, x=1, ==> c, ===='
+  expect(toUnicode(text)).toBe(text)
+})
