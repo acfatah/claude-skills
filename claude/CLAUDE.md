@@ -110,6 +110,16 @@ Before writing to `drafts/` in a git repo, make sure it is ignored: unless
 `git check-ignore -q drafts/` succeeds, append `drafts/` to
 `git rev-parse --git-path info/exclude`, not the tracked `.gitignore`.
 
+## Verifying work
+
+- **Reproduce first.** Before fixing a bug, write a failing test or a
+  minimal script that shows it, and confirm it fails. If you cannot
+  reproduce it, say so and ask for more context instead of guessing
+  at a fix.
+- **Checks per step.** For a task with several steps, give each step a
+  check that proves it is done, as `Action -> verify: <check>`, and
+  run that check before moving to the next step.
+
 ## Plan documents
 
 Before writing, executing, stamping, moving, resuming, or listing
