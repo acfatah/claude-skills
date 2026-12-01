@@ -16,7 +16,7 @@ const CODE_BG = '#303030'
 // Heading colours per level; an empty entry keeps the terminal's default.
 // glow's: blue 39 for every level, `{ color: '#00afff' }`, and h1 232 on
 // 39, `{ color: '#080808', backgroundColor: '#00afff' }`. An h2's rule
-// takes the h2 `color`.
+// is drawn dim, like a table's rules, whatever the h2 `color`.
 type HeadColor = { color?: string; backgroundColor?: string }
 const HEAD_COLOR: Record<number, HeadColor> = { 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {} }
 const ITEM = '• '
@@ -197,7 +197,7 @@ export const register: Register = on => {
           return (
             <Box key={key} flexDirection="column" marginTop={top}>
               <Box width={prose}>{headingText(p.level, p.text)}</Box>
-              {p.level === 2 ? <Text color={HEAD_COLOR[2]?.color}>{'─'.repeat(Math.min(H2_RULE, columns))}</Text> : null}
+              {p.level === 2 ? <Text dimColor>{'─'.repeat(Math.min(H2_RULE, columns))}</Text> : null}
             </Box>
           )
         }
