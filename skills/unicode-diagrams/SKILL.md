@@ -1,29 +1,37 @@
 ---
 name: unicode-diagrams
-description: One design system for text diagrams - glyph tiers (ASCII, Tier 1, Tier 2) picked from the output target and terminal, fixed meanings for line styles and status glyphs, templates, and a bundled Bun checker for unsafe glyphs, lines over 80 columns and broken box edges. Load before drawing any text diagram in chat, however small, including one inside a longer answer: a flowchart, sequence diagram, tree, state machine, timeline or text bar chart. Also load it for a markdown document when the user asks for a text diagram there.
-allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/check.ts *)
+description: One design system for text diagrams - ASCII in chat for the reply-style mod to redraw, glyph tiers (ASCII, Tier 1, Tier 2) for documents, fixed meanings for line styles, status glyphs and UML tokens, templates, a bundled Bun checker for unsafe glyphs, over-width lines and broken boxes, and a generator that draws database tables from a MySQL or Postgres schema dump. Load before drawing any text diagram in chat, however small, including one inside a longer answer: a flowchart, sequence diagram, tree, state machine, timeline, text bar chart, or a UML class, entity-relationship (database schema), component, activity or use case diagram. Also load it for a markdown document when the user asks for a text diagram there.
+allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/check.ts *), Bash(bun ${CLAUDE_SKILL_DIR}/scripts/er.ts *)
 ---
 
-# Unicode Diagrams v1.0.1
+# Unicode Diagrams v1.1.0
 
 Draw every text diagram with the same small set of glyphs and the same
 meanings, then check it with the bundled script before sending it. The
 glyph tiers live in [`references/glyphs.json`](references/glyphs.json), the
 single source for this file and the checker; templates live in
-[`references/patterns.md`](references/patterns.md).
+[`references/patterns.md`](references/patterns.md), and UML and database
+templates in [`references/uml.md`](references/uml.md).
 
 ## Scope
 
-- **Chat replies** by default.
-- **Markdown documents** only when the user asks for a text diagram there.
+- **Chat replies** by default, in ASCII inside a ```` ```diagram ```` fence.
+  The [`reply-style`](../../mods/reply-style) mod redraws that fence with
+  Unicode lines in the terminal, cell for cell; the stored text stays
+  ASCII.
+- **Markdown documents** only when the user asks for a text diagram there,
+  in a `text` fence.
 - **Mermaid** stays the default for documents that GitHub renders, such as
   READMEs, plans and docs in a repo. Draw text there only when asked.
-- **Always in a fenced code block,** with the `text` info string. Outside
-  one, Markdown renderers and proportional fonts break the alignment.
-- **At most 80 columns,** measured in display cells, not characters.
+- **Always in a fenced code block.** Outside one, Markdown renderers and
+  proportional fonts break the alignment.
+- **80 columns by default,** measured in display cells, not characters. A
+  width the user names wins: pass it to the checker and `er.ts` as
+  `--width N`.
 - **No diagram** when a short list says the same thing, or a table
   compares three or more items better. When it needs color, interaction
-  or more than 80 columns, offer an HTML artifact instead.
+  or more than 80 columns that the user did not ask for, offer an HTML
+  artifact instead.
 
 ## Pick the tier
 
@@ -39,15 +47,16 @@ Each tier allows its own glyphs plus every lower tier's.
 
 | Target | Tier |
 |---|---|
-| Chat reply | Tier 2, if the environment allows it |
+| Chat reply | ASCII, in a `diagram` fence |
 | PR or issue body | Tier 1, in a fenced block |
 | Markdown document, when asked | Tier 1, in a fenced block |
 | Commit message, log line, code comment | ASCII |
 
 A repo whose existing diagrams are ASCII only keeps ASCII.
 
-**2. The environment can lower it,** for chat. Run these once per session,
-as plain commands, and reuse the answer:
+**2. The environment caps a Unicode request** in chat. When the user asks
+for Unicode glyphs in chat instead of the redraw, use a `text` fence, run
+these once per session, as plain commands, and reuse the answer:
 
 ```bash
 locale charmap
@@ -69,6 +78,27 @@ session. Font coverage and the terminal's Ambiguous-width setting cannot be
 detected, so this report is the only signal for them. "Use Unicode" or
 "rounded corners are fine" raises the tier the same way.
 
+## UML and database diagrams
+
+Read [`references/uml.md`](references/uml.md) before drawing a class,
+entity-relationship, component, activity or use case diagram. It holds the
+ASCII tokens the `reply-style` mod redraws and one template per type.
+
+- **Tokens:** `--|>` inheritance, `..|>` realization, `..>` dependency,
+  `o--` aggregation, `#--` composition, `/_\` an upward triangle, `:` a
+  dashed vertical, `+....+` or a `....` bus that `:` lines meet a dashed
+  horizontal, `+===+` the rule under a box's name.
+- **Dashed means not enforced** in an entity-relationship diagram: a link
+  with no foreign key, such as a polymorphic one. Write it with `..` and
+  `:`, and label it.
+- **Multiplicity stands apart:** `1 ----- *`, never `1-----*`. A digit
+  touching a dash keeps the whole run as text.
+- **`◆` is composition in UML,** and Decision in a flowchart. The two never
+  share a diagram; in Tier 1 documents, say which in the legend.
+- **A database schema** past a dozen tables comes from the database, not
+  from memory: `scripts/er.ts` prints the dump query for MySQL or Postgres
+  and draws every table from the result. Draw only the overview by hand.
+
 ## Line styles carry meaning
 
 | Style | Glyphs | Meaning |
@@ -76,7 +106,7 @@ detected, so this report is the only signal for them. "Use Unicode" or
 | Light | `─ │ ┌ ┐ └ ┘` | normal component or flow |
 | Heavy | `━ ┃ ┏ ┓ ┗ ┛` | emphasis, critical path |
 | Double | `═ ║ ╔ ╗ ╚ ╝` | boundary: system, trust zone |
-| Dashed | `┄ ┆ ┅ ┇` | optional, async, planned |
+| Dashed | `╌ ╎ ┄ ┆ ┅ ┇` | optional, async, planned; in UML, see `uml.md` |
 | Rounded | `╭ ╮ ╰ ╯` | process or actor |
 | Square | `┌ ┐ └ ┘` | data |
 
@@ -134,11 +164,13 @@ a light line crosses             a horizontal   a vertical
 2. **Run the checker** with the tier you picked:
 
    ```bash
-   bun ${CLAUDE_SKILL_DIR}/scripts/check.ts --tier tier2 <scratchpad>/diagram.txt
+   bun ${CLAUDE_SKILL_DIR}/scripts/check.ts --tier ascii <scratchpad>/diagram.txt
    ```
 
-3. **Fix every error,** rerun until it exits 0, then paste the file's
-   content into the reply.
+3. **Fix every error,** rerun until it exits 0, then paste the whole file
+   into the reply, exactly as checked: `cat` it, never a preview cut with
+   `sed -n` or `head`. To send part of a diagram, write that part to its
+   own file and check it.
 4. **Reread every warning.** `[align]` is a heuristic: a vertical line
    that connects to nothing above or below. Fix it unless it is meant.
 
@@ -148,10 +180,12 @@ a light line crosses             a horizontal   a vertical
   variable, or the `allowed-tools` grant does not match.
 - **Options:** `--tier ascii|tier1|tier2` (default `tier2`), `--width N`
   (default 80), and `-` to read stdin. A `.md` file is checked one fenced
-  block at a time; any other file is one diagram.
+  block at a time, only fences labelled `text` or `diagram`, or not at
+  all; any other file is one diagram.
 - **Codes:** `[glyph]` a character above the tier, with a replacement when
-  there is one; `[width]` a line over `--width` columns; `[align]` the
-  warning above.
+  there is one; `[width]` a line over `--width` columns; `[box]` a box
+  whose top corner or right wall misses the column where its bottom edge
+  ends, or that has no bottom edge; `[align]` the warning above.
 - **Exit codes:** 0 clean (warnings allowed), 1 errors, 2 usage error.
 - **No Bun:** draw at Tier 1 or lower, count columns by hand, and say in
   one line that the diagram is unchecked. Offer the install command from
@@ -174,6 +208,16 @@ a light line crosses             a horizontal   a vertical
 - **Emoji look close but are wide.** `✅ ❌ ⭐ ⚠ ✔ ✖ ☑` render as two-column
   emoji in many terminals, and U+FE0F turns `▶` or `⚠` into one. The
   checker rejects them and names the replacement.
+- **The redraw needs the mod.** Without `reply-style`, a `diagram` fence
+  shows as plain ASCII, which still reads correctly. A file never gets the
+  redraw.
+- **Dashed glyphs need font support.** The mod draws `..` as `╌` and `:`
+  as `╎`; a font without them falls back, as for Tier 2. Prefer `╌ ╎` for
+  a dashed line: they are Neutral width, so they keep one column in CJK
+  terminals, where `┄ ┆` are Ambiguous.
+- **A preview is not the diagram.** A line range that fit an earlier
+  layout cuts a later one short, and the check of the file says nothing
+  about the cut copy in the reply.
 - **The checker sees text, not pixels.** A clean run means the glyphs and
   widths are safe, not that the terminal draws them aligned. A user report
   still wins.

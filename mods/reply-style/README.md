@@ -33,7 +33,12 @@ feature you can turn on or off on its own:
   `` `-- `` takes the corner or junction its neighbours call for (`┌`,
   `├`, `┼`, `└`), and `>`, `<`, `^` and `v` on a line become `▶ ◀ ▲ ▼`.
   A box edge drawn with `=`, as in `+====+`, becomes a double line on
-  single sides: `╒═══╕`, `╘═╤═╛`. It is drawn as a `text` code block.
+  single sides: `╒═══╕`, `╘═╤═╛`. UML tokens get their own glyphs:
+  `--|>` and `<|--` end in `▷` and `◁`, `/_\` over a vertical line is
+  `△`, `o--` and `#--` start with `◇` and `◆`, a run of dots such as `..>`
+  becomes `╌╌▶`, a `:` run that joins a line becomes `╎`, and a dot run
+  that such `:` lines meet becomes a dashed bus. It is drawn
+  as a `text` code block.
 
 Replies the mod has nothing to change in are left to the built-in renderer.
 
@@ -234,6 +239,8 @@ marketplace entry yet, so `/plugin install` does not find it.
 - **See a diagram:** "Draw the request flow from browser to database as
   a diagram." Claude labels the fence `diagram` when your CLAUDE.md asks
   it to; see Gotchas.
+- **See UML:** "Draw the notifier interface and its two classes as a
+  class diagram." The `unicode-diagrams` skill holds the tokens.
 - **Switch:** `/reply-style tables off`, then ask for the same table again
   to compare with the built-in renderer; `/reply-style bullets off` does
   the same for lists.
@@ -260,8 +267,8 @@ bun mods/reply-style/bench/table.bench.ts
   and setext headings, code fences, diagram fences, ordered lists, table
   delimiter rows, which line breaks are joined, and each switch.
   `hooks/diagram.test.ts` checks the ASCII to Unicode conversion: boxes,
-  `=` box edges, arrows, trees, labels left as text, and that widths
-  never change.
+  `=` box edges, arrows, trees, UML triangles, diamonds and dashed lines,
+  labels and look-alikes left as text, and that widths never change.
   `hooks/command.test.ts` checks the command's arguments.
 - **The benchmark** prints the time per render for a 3-row table, a 40-row
   table, a 30-item nested list and a reply with neither, then the rows
@@ -340,7 +347,23 @@ Gotchas:
 - **Double edges need a `+`.** A run of `=` is drawn as `═` only when
   it holds a `+`, as a box edge does, so `a == b` and `==>` stay text.
   The sides stay single, since `|` has no double form in ASCII.
-- **No heavy or dashed lines.** `.`, `'`, `/` and `\` stay as written.
+- **No heavy lines, and dots only as UML.** A run of dots becomes `╌` only
+  with an arrowhead, a triangle or a `+` at one end, as in `..>` or
+  `+....+`, or where a `:` run that reaches a line meets it, as in a bus
+  fanned out to several boxes; that cell becomes `┬`, `┴` or `┼`. So
+  `wait...` and `0..1` stay text. A `:` becomes `╎` only in a run that
+  meets a line, and never beside a letter, digit, `-` or `=`, so
+  `key : value` and a table's `:-` stay text. `'`, `/` and `\`
+  stay as written, except in `/_\`.
+- **UML markers need a clear side.** `o--` and `#--` become diamonds only
+  with no letter or digit on the diamond's other side, so `go--` and
+  `C#--` stay text. A multiplicity touching a dash, as in `1-----*`, keeps
+  the whole run as text; write `1 ----- *`.
+- **A lone `o` or `#` on a vertical line is a diamond.** Text such as a
+  stick figure's `o` head over `/|\` becomes `◇`; draw actors as boxes.
+- **Dashed glyphs need font support.** `╌`, `╎`, `◁`, `▷` and `△` come
+  from fonts that may lack them; a fallback font can draw them off by a
+  column.
 - **The stored reply stays ASCII.** Only the terminal shows Unicode; the
   transcript, and anything copied from it elsewhere, keep the ASCII.
 - **Diagram fences inside an ordered item stay ASCII.** As with bullets,

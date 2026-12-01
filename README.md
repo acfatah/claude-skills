@@ -41,7 +41,7 @@ problem‑solving.
 | [session-recap](skills/session-recap) | A `/session-recap` command: a one-line `/recap`-style summary, then a full read-only recap (Goal, Issues, Done, In progress, Drift, Waiting on me, Next step), checked against the repo through session-sync. Takes `short` or a focus area. |
 | [session-sync](skills/session-sync) | Keep several Claude sessions on one branch or PR in sync: forks on sub-branches, a shared sessions file, a sync step before acting, and a repo-checked recap after a break that names the branch's issues when issue-tracker is installed. |
 | [terse](skills/terse) | Opt-in terse voice for chat replies, on top of the `CLAUDE.md` reply style: `→` for routes, sequences and state changes, articles dropped in fragments, and word caps per sentence and bullet. Toggled with `/terse` and "terse off"; never applies to saved text. |
-| [unicode-diagrams](skills/unicode-diagrams) | One design system for text diagrams in chat, and in markdown documents on request: ASCII, Tier 1 and Tier 2 glyph sets picked from the output target and terminal, fixed meanings for line styles and status glyphs, templates with ASCII twins, and a bundled Bun checker for unsafe glyphs, lines over 80 columns and broken box edges. |
+| [unicode-diagrams](skills/unicode-diagrams) | One design system for text diagrams in chat, and in markdown documents on request: ASCII in chat for the reply-style mod to redraw, ASCII, Tier 1 and Tier 2 glyph sets for documents, fixed meanings for line styles, status glyphs and UML tokens, templates with ASCII twins plus entity-relationship, class, component, activity and use case templates, a bundled Bun checker for unsafe glyphs, over-width lines and broken boxes, and a generator that draws every table of a MySQL or Postgres schema dump. |
 | [windows-screenshots](skills/windows-screenshots) | Locate, list, and read Windows screenshots (Win+PrtScn, Snipping Tool) from WSL or native Windows shells. |
 
 Each skill loads when your request matches its description, and naming
@@ -70,7 +70,7 @@ interface, such as how replies are drawn, not skills.
 
 | Mod | Description |
 |---|---|
-| [reply-style](mods/reply-style) | Redraw parts of terminal replies in glow's style, each switchable with `/reply-style`: tables get one rule under the header, `│` between columns, no outer box or rules between rows, and inline code in red on grey, for about 25-33% fewer rows per table; bullet lists use `•`, with nested items indented and wrapped lines aligned; headings get glow's `█`, `▌` and `│` prefixes and a dim rule under `##`, like the table rules; `---` rules are drawn dim; prose wraps at 75 columns while code and tables keep the full width, with lines wrapped by hand joined first so no word is left alone on a line; ASCII diagrams in a ```` ```diagram ```` fence are redrawn with Unicode lines and arrows. |
+| [reply-style](mods/reply-style) | Redraw parts of terminal replies in glow's style, each switchable with `/reply-style`: tables get one rule under the header, `│` between columns, no outer box or rules between rows, and inline code in red on grey, for about 25-33% fewer rows per table; bullet lists use `•`, with nested items indented and wrapped lines aligned; headings get glow's `█`, `▌` and `│` prefixes and a dim rule under `##`, like the table rules; `---` rules are drawn dim; prose wraps at 75 columns while code and tables keep the full width, with lines wrapped by hand joined first so no word is left alone on a line; ASCII diagrams in a ```` ```diagram ```` fence are redrawn with Unicode lines and arrows, with UML triangles, diamonds and dashed lines from the unicode-diagrams tokens. |
 
 The skills CLI does not install mods. Clone the repo and start Claude Code
 with `claude --plugin-dir <clone>/mods/<name>`; each mod's README has the
@@ -102,6 +102,7 @@ Other software, by skill:
 | [`jq`](https://jqlang.org) | status line | plans-and-roadmaps falls back to reading files without it |
 | curl | readme-badges | Checks each badge image and link |
 | [Turso CLI](https://docs.turso.tech/cli) and account | issue-tracker | Optional, only for sync between your machines |
+| `mysql` or `psql` client | unicode-diagrams (schemas) | Optional, only to dump a schema for `er.ts`; it never connects itself |
 | Windows or WSL | windows-screenshots | Plus the `SCREENSHOTS` variable; see its README |
 | Claude Code 2.1.326 or later | reply-style | The mod API is early access |
 

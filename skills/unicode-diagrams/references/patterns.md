@@ -8,6 +8,9 @@ pass `--tier tier1`.
 - **Line styles keep their meaning** from `SKILL.md`: light is normal,
   heavy is emphasis, double is a boundary, dashed is optional or async,
   rounded is a process or actor, square is data.
+- **In chat, use the ASCII twin** in a `diagram` fence; the `reply-style`
+  mod redraws it. The Unicode version is for documents and for a user who
+  asks for Unicode in chat.
 - **ASCII twins keep the shape, not the styles.** ASCII has one line style,
   so put the meaning in a label, such as `(async)` or `[critical]`.
 - **Widen a box** by adding the same number of `─` to its top and bottom
