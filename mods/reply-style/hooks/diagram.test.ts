@@ -85,3 +85,62 @@ test('= without a + is text', () => {
   const text = 'a == b, x=1, ==> c, ===='
   expect(toUnicode(text)).toBe(text)
 })
+
+test('UML: inheritance and realization end in a hollow triangle', () => {
+  expect(draw('Child --|> Parent', 'Parent <|-- Child')).toEqual(['Child ───▷ Parent', 'Parent ◁─── Child'])
+  expect(draw('Impl ..|> Iface', 'Iface <|.. Impl')).toEqual(['Impl ╌╌╌▷ Iface', 'Iface ◁╌╌╌ Impl'])
+  expect(draw('  /_\\', '   |', '+--+--+', '| Base|')).toEqual(['   △ ', '   │', '┌──┴──┐', '│ Base│'])
+  expect(draw(' /_\\', '  :', '  :')).toEqual(['  △ ', '  ╎', '  ╎'])
+})
+
+test('UML: aggregation and composition diamonds, across and down', () => {
+  expect(draw('Team o-- Player', 'Order #-- Line', 'a --o b', 'c --# d')).toEqual([
+    'Team ◇── Player',
+    'Order ◆── Line',
+    'a ──◇ b',
+    'c ──◆ d',
+  ])
+  expect(draw('+---+', '| a |', '+-+-+', '  #', '  |', '  o')).toEqual(['┌───┐', '│ a │', '└─┬─┘', '  ◆', '  │', '  ◇'])
+})
+
+test('UML: dependency is a dotted line with an arrowhead', () => {
+  expect(draw('a ..> b <.. c')).toEqual(['a ╌╌▶ b ◀╌╌ c'])
+  expect(draw('+---+', '| a |', '+-+-+', '  :', '  :', '  v')).toEqual(['┌───┐', '│ a │', '└─┬─┘', '  ╎', '  ╎', '  ▼'])
+})
+
+test('UML: multiplicities and keys stay text', () => {
+  expect(draw('users 1 ----- * memo', '0..1 1..* x--o')).toEqual(['users 1 ───── * memo', '0..1 1..* x--o'])
+})
+
+test('UML look-alikes in text are left as written', () => {
+  const text = [
+    'go-to o-ring C#-dev a#b wait... 0..1 x..>y',
+    'key : value',
+    'key : value',
+    'path/_\\x  #1 o clock',
+  ].join('\n')
+  expect(toUnicode(text)).toBe(text)
+})
+
+test('UML tokens keep every column in place', () => {
+  const text = 'A <|-- B\nC ..|> D\n /_\\\n  :\n  #\n  |\n  o'
+  expect(toUnicode(text).split('\n').map(l => [...l].length)).toEqual(text.split('\n').map(l => l.length))
+})
+
+test('UML: a dotted bus that : lines meet is a line, with junctions', () => {
+  expect(
+    draw('   | c |', '   +-+-+', '     : *', '  .........', '  :       :', '  : 1     : 1', '+-+-+   +-+-+', '| a |   | b |'),
+  ).toEqual([
+    '   │ c │',
+    '   └─┬─┘',
+    '     ╎ *',
+    '  ┌╌╌┴╌╌╌╌┐',
+    '  ╎       ╎',
+    '  ╎ 1     ╎ 1',
+    '┌─┴─┐   ┌─┴─┐',
+    '│ a │   │ b │',
+  ])
+  const text = 'wait...\n0..1 x\n:\n... a\nb ...: c'
+  expect(toUnicode(text)).toBe(text)
+  expect(draw('| :- | -: |', '| a  | b  |')).toEqual(['│ :- │ -: │', '│ a  │ b  │'])
+})
