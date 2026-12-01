@@ -90,14 +90,77 @@ describe("align", () => {
   test("a right edge one column off is a warning", () => {
     const box = "┌────┐\n│ ab  │\n│ cd │\n└────┘\n";
     const f = findings(box);
-    expect(f.map((x) => [x.line, x.code, x.severity])).toEqual([[2, "align", "warn"]]);
-    expect(f[0].message).toBe("│ at column 7 connects to nothing above or below");
+    expect(f.map((x) => [x.line, x.code, x.severity])).toEqual([
+      [2, "box", "error"],
+      [2, "align", "warn"],
+    ]);
+    expect(f[1].message).toBe("│ at column 7 connects to nothing above or below");
   });
   test("an edge pulled in under a horizontal line is a warning", () => {
-    expect(codes("┌────┐\n│ ab│\n└────┘")).toEqual(["align"]);
+    expect(codes("┌────┐\n│ ab│\n└────┘")).toEqual(["box", "align"]);
   });
   test("a tree passes", () => {
     expect(findings("root\n├── a\n│   └── b\n└── c\n")).toEqual([]);
+  });
+});
+
+describe("box", () => {
+  const ok = (text: string, tier: Tier = "ascii") => expect(findings(text, tier).filter((f) => f.code === "box")).toEqual([]);
+  test("ascii and unicode rectangles pass", () => {
+    ok("+-------+  +----+\n| users |  | a  |\n+=======+  +----+\n| PK id |\n+-------+");
+    ok("┌─────┐\n│ api │\n├─────┤\n│ x   │\n└─────┘", "tier2");
+    ok("╔═══╗\n║ a ║\n╚═══╝", "tier2");
+  });
+  test("a header line one column short is an error", () => {
+    // The transcript's bug: one box border a column short of its walls.
+    const f = findings("+--------+\n| project |\n+---------+\n| PK id   |\n+---------+", "ascii");
+    expect(f.map((x) => [x.line, x.code])).toEqual([[1, "box"]]);
+    expect(f[0].message).toBe(
+      "box from line 1, column 1: its bottom edge ends at column 11, but this line has no top-right corner there; found one at column 10",
+    );
+  });
+  test("a short bottom edge is an error on the first wall it misses", () => {
+    const f = findings("+------+\n| abc  |\n+-----+", "ascii");
+    expect(f.map((x) => [x.line, x.code])).toEqual([[1, "box"]]);
+  });
+  test("a wall pushed out by one column is an error", () => {
+    const f = findings("+-----+\n| abc  |\n+-----+", "ascii");
+    expect(f.map((x) => [x.line, x.code])).toEqual([[2, "box"]]);
+    expect(f[0].message).toContain("no right wall there; found one at column 8");
+  });
+  test("a labelled top edge and shared walls pass", () => {
+    ok("+- Memo -------+\n| memo 1--* x  |\n+--------------+");
+    ok("+---+---+\n| a | b |\n+---+---+");
+  });
+  test("a box with no bottom edge is an error", () => {
+    // The transcript's reply: a preview cut at a fixed line dropped the
+    // last three lines of the access_bundle box.
+    const cut = [
+      "  +--------+",
+      "  | access |",
+      "  +---+----+",
+      "      | *",
+      "      |          +---------------+",
+      "      +-- 0..1   | access_bundle |",
+    ].join("\n");
+    const f = findings(cut, "ascii");
+    expect(f.map((x) => [x.line, x.code])).toEqual([[6, "box"]]);
+    expect(f[0].message).toBe("box from line 5, column 18 has no bottom edge: its walls stop after line 6");
+    expect(codes("+------+\n| open |", "ascii")).toEqual(["box"]);
+    expect(codes("┌────┐\n│ ab │\n\nmore text")).toEqual(["box"]);
+  });
+  test("walls that end in arrowheads, or hold nothing, are not a box", () => {
+    ok("+-----+\n|     |\nv     v");
+    ok("┌─────┐\n│     │\n▼     ▼", "tier2");
+    ok("+---+---+\n|       |\nyes     no");
+  });
+  test("a line joining two boxes is not a box", () => {
+    ok("+---+---+\n| a     |\n+---+---+\n    |\n    |\n+---+-----+\n| b       |\n+---------+");
+  });
+  test("trees, arrows and flowchart branches are not boxes", () => {
+    ok("+--> a\n|\n+--> b");
+    ok("root\n+-- a\n|   +-- b\n+-- c");
+    ok("a --> b\n|     |\n+-----+--> c");
   });
 });
 
@@ -116,16 +179,21 @@ describe("markdown", () => {
     "~~~",
     "a ─ b",
     "~~~",
+    "",
+    "```bash",
+    "echo ✅",
+    "```",
   ].join("\n");
 
   test("extracts each fenced block with its line numbers", () => {
     const blocks = extractBlocks(md);
     expect(blocks).toEqual([
-      { start: 6, lines: ["┌──┐", "│✅│", "└──┘"] },
-      { start: 12, lines: ["a ─ b"] },
+      { start: 6, lines: ["┌──┐", "│✅│", "└──┘"], lang: "text" },
+      { start: 12, lines: ["a ─ b"], lang: "" },
+      { start: 16, lines: ["echo ✅"], lang: "bash" },
     ]);
   });
-  test("checks only inside fences, at file line numbers", () => {
+  test("checks only diagram fences: text, diagram or no label", () => {
     const f = check(md, { file: "doc.md", tier: "tier2", width: 80, markdown: true, table });
     expect(f.map((x) => `${x.line} ${x.code}`)).toEqual(["7 glyph"]);
   });
@@ -145,12 +213,12 @@ describe("run", () => {
     expect(r).toEqual({ code: 0, stdout: "0 errors, 0 warnings\n", stderr: "" });
   });
   test("warnings alone exit 0, after errors in the output", () => {
-    const r = run(["-"], () => "┌────┐\n│ ab  │ ✅\n│ cd │\n└────┘\n");
+    const r = run(["-"], () => "a │ b\n\ndone ✅\n");
     expect(r.code).toBe(1);
     const lines = r.stdout.trim().split("\n");
     expect(lines[0]).toContain("[glyph]");
     expect(lines[1]).toContain("[align]");
-    expect(run(["-"], () => "┌────┐\n│ ab  │\n└────┘\n").code).toBe(0);
+    expect(run(["-"], () => "a │ b\n").code).toBe(0);
   });
   test("--tier and --width apply", () => {
     expect(run(["--tier", "ascii", "-"], () => "─").code).toBe(1);
@@ -165,6 +233,10 @@ describe("run", () => {
   });
   test("patterns.md is checker-clean", () => {
     const r = run([`${import.meta.dir}/../references/patterns.md`]);
+    expect(r.stdout).toBe("0 errors, 0 warnings\n");
+  });
+  test("uml.md is checker-clean in ASCII", () => {
+    const r = run(["--tier", "ascii", `${import.meta.dir}/../references/uml.md`]);
     expect(r.stdout).toBe("0 errors, 0 warnings\n");
   });
 });

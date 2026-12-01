@@ -57,7 +57,7 @@ export interface Table {
 export const GLYPHS_PATH = join(import.meta.dir, "..", "references", "glyphs.json");
 
 // Vertical lines whose neighbors above and below are checked.
-export const VERTICALS = new Set(["│", "┃", "║", "┆", "┇", "┊", "┋"]);
+export const VERTICALS = new Set(["│", "┃", "║", "┆", "┇", "┊", "┋", "╎"]);
 
 // ---------------------------------------------------------------- glyphs
 
@@ -126,7 +126,11 @@ export function glyphProblem(table: Table, ch: string, tier: Tier): string | nul
 export interface Block {
   start: number; // 1-based line number of the first line
   lines: string[];
+  lang?: string; // a fence's info string, first word; "" when it has none
 }
+
+// Fences that hold a diagram. Others, such as `bash` or `json`, are code.
+export const DIAGRAM_LANGS = new Set(["", "text", "diagram"]);
 
 /** Fenced code blocks of a markdown file, with their line numbers. */
 export function extractBlocks(text: string): Block[] {
@@ -146,7 +150,8 @@ export function extractBlocks(text: string): Block[] {
       }
     } else if (m) {
       fence = m[1];
-      current = { start: i + 2, lines: [] };
+      const info = line.trim().slice(m[1].length).trim();
+      current = { start: i + 2, lines: [], lang: info.split(/\s+/)[0] ?? "" };
     }
   });
   if (current) blocks.push(current);
@@ -224,6 +229,124 @@ export function checkAlign(file: string, block: Block, table: Table): Finding[] 
   return out;
 }
 
+// Box shapes. `+` is every corner and junction in ASCII.
+const set = (s: string) => new Set([...s]);
+const TOP_LEFT = set("+┌╭┏╔╒╓┍┎");
+const TOP_RIGHT = set("+┐╮┓╗╕╖┑┒┬┯┰┳╤╥╦");
+const BOTTOM_LEFT = set("+└╰┗╚╘╙┕┖");
+const BOTTOM_RIGHT = set("+┘╯┛╝╛╜┙┚");
+// Cells that carry a horizontal edge.
+const EDGE = set("-=+─━═┄┅┈┉╌┬┴┼┯┷┿┳┻╋╤╧╪╦╩╬┰┸╥╨╂╫");
+// Cells that carry a vertical wall, junctions included.
+const WALL = set("|+│┃║┆┇┊┋╎├┤┼┠┨┝┥┣┫╟╢╞╡╠╣╂╫╪┿╋");
+// A plain vertical line, with no corner or junction.
+const VLINE = set("|│┃║┆┇┊┋╎");
+// Arrowheads that end a vertical line: a fork of arrows, not a box.
+const DOWN_ARROW = set("v▼^▲");
+
+/**
+ * Every box must be a rectangle: from a top-left corner, the left wall runs
+ * down to a bottom-left corner, the bottom edge sets the right column, and
+ * the top corner and every wall cell between must sit in that column. A top
+ * edge may carry a label, as in `+- Memo ---+`.
+ */
+export function checkBoxes(file: string, block: Block): Finding[] {
+  const out: Finding[] = [];
+  const rows = block.lines.map(cells);
+  const at = (r: number, c: number) => rows[r]?.[c] ?? " ";
+  const seen = new Set<string>();
+  // A box whose top edge closes and whose walls both stop in a plain line,
+  // with no arrowhead under them: its bottom edge is missing, as when a
+  // preview cut at a fixed line drops the end of a diagram.
+  const checkUnclosed = (r: number, c: number, bottom: number) => {
+    if (bottom <= r || !VLINE.has(at(bottom, c)) || DOWN_ARROW.has(at(bottom + 1, c))) return;
+    let right = c + 1;
+    while (EDGE.has(at(r, right + 1))) right++;
+    if (TOP_RIGHT.has(at(r, right + 1))) right++;
+    if (right <= c + 1 || !TOP_RIGHT.has(at(r, right))) return;
+    for (let y = r + 1; y <= bottom; y++) if (!WALL.has(at(y, right))) return;
+    if (!VLINE.has(at(bottom, right)) || DOWN_ARROW.has(at(bottom + 1, right))) return;
+    // A box holds something between its walls; a fork of bare lines does not.
+    let filled = false;
+    for (let y = r + 1; y <= bottom && !filled; y++) {
+      for (let x = c + 1; x < right && !filled; x++) filled = at(y, x) !== " " && at(y, x) !== "";
+    }
+    if (!filled) return;
+    const key = `${bottom}:${right}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(
+      err(
+        file,
+        block.start + bottom,
+        "box",
+        `box from line ${block.start + r}, column ${c + 1} has no bottom edge: its walls stop after line ${block.start + bottom}`,
+      ),
+    );
+  };
+  rows.forEach((row, r) => {
+    row.forEach((ch, c) => {
+      if (!TOP_LEFT.has(ch) || !EDGE.has(at(r, c + 1)) || !(WALL.has(at(r + 1, c)) || BOTTOM_LEFT.has(at(r + 1, c)))) return;
+      // Walk down the left wall to its last cell.
+      let bottom = r;
+      while (WALL.has(at(bottom + 1, c)) || BOTTOM_LEFT.has(at(bottom + 1, c))) {
+        bottom++;
+        if (!WALL.has(at(bottom, c))) break;
+      }
+      if (!BOTTOM_LEFT.has(at(bottom, c)) || !EDGE.has(at(bottom, c + 1))) {
+        checkUnclosed(r, c, bottom);
+        return;
+      }
+      // The bottom edge's last corner is the right column.
+      let end = c + 1;
+      while (EDGE.has(at(bottom, end + 1))) end++;
+      if (BOTTOM_RIGHT.has(at(bottom, end + 1))) end++;
+      let right = -1;
+      for (let x = end; x > c; x--) {
+        if (BOTTOM_RIGHT.has(at(bottom, x))) {
+          right = x;
+          break;
+        }
+      }
+      if (right < 0) return;
+      // Only a box with some right side: a corner or wall within a column
+      // of the right edge. Lines that join two boxes have none.
+      const sideNear = (row: number, want: Set<string>) => [right - 1, right, right + 1].some((x) => want.has(at(row, x)));
+      let evidence = sideNear(r, TOP_RIGHT);
+      for (let y = r + 1; y < bottom && !evidence; y++) evidence = sideNear(y, WALL);
+      if (!evidence) return;
+      const near = (row: number, want: Set<string>) =>
+        [right - 1, right + 1].filter((x) => x > c && want.has(at(row, x))).map((x) => x + 1);
+      const report = (row: number, what: string, want: Set<string>) => {
+        const key = `${row}:${right}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const found = near(row, want);
+        const hint = found.length ? `; found one at column ${found[0]}` : "";
+        out.push(
+          err(
+            file,
+            block.start + row,
+            "box",
+            `box from line ${block.start + r}, column ${c + 1}: its bottom edge ends at column ${right + 1}, but this line has no ${what} there${hint}`,
+          ),
+        );
+      };
+      if (!TOP_RIGHT.has(at(r, right))) {
+        report(r, "top-right corner", TOP_RIGHT);
+        return;
+      }
+      for (let y = r + 1; y < bottom; y++) {
+        if (!WALL.has(at(y, right))) {
+          report(y, "right wall", WALL);
+          return;
+        }
+      }
+    });
+  });
+  return out;
+}
+
 export interface CheckOptions {
   file: string;
   tier: Tier;
@@ -235,11 +358,14 @@ export interface CheckOptions {
 export function check(text: string, opts: CheckOptions): Finding[] {
   const table = opts.table ?? buildTable(loadGlyphs());
   const normalized = text.replace(/\r\n/g, "\n");
-  const blocks = opts.markdown ? extractBlocks(normalized) : [wholeBlock(normalized)];
+  const blocks = opts.markdown
+    ? extractBlocks(normalized).filter((b) => DIAGRAM_LANGS.has(b.lang ?? ""))
+    : [wholeBlock(normalized)];
   const findings = blocks.flatMap((b) => [
     ...checkGlyphs(opts.file, b, opts.tier, table),
     ...checkWidth(opts.file, b, opts.width),
     ...checkAlign(opts.file, b, table),
+    ...checkBoxes(opts.file, b),
   ]);
   return findings.sort(
     (a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1) || a.line - b.line,

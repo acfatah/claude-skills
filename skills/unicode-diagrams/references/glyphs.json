@@ -742,6 +742,21 @@
           "ascii": "|"
         },
         {
+          "glyph": "╌",
+          "cp": "U+254C",
+          "name": "BOX DRAWINGS LIGHT DOUBLE DASH HORIZONTAL",
+          "tier1": "─",
+          "ascii": "-"
+        },
+        {
+          "glyph": "╎",
+          "cp": "U+254E",
+          "name": "BOX DRAWINGS LIGHT DOUBLE DASH VERTICAL",
+          "connects": "both",
+          "tier1": "│",
+          "ascii": "|"
+        },
+        {
           "glyph": "┇",
           "cp": "U+2507",
           "name": "BOX DRAWINGS HEAVY TRIPLE DASH VERTICAL",
