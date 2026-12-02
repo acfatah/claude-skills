@@ -149,6 +149,9 @@ A diagram as Claude writes it, then as the mod draws it:
   are styled inside a cell; everything else is shown as written.
 - **Not for other surfaces.** The desktop app, the web app and IDE
   extensions keep their own tables, lists, headings and rules.
+- **Not for `/btw` answers.** The answer to a `/btw` side question is drawn
+  in its own panel, outside the transcript, and the mod API offers no
+  render hook for that panel, so the built-in renderer draws it.
 
 ## When not to use
 
