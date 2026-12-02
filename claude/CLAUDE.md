@@ -45,12 +45,11 @@ brief, and this style does not apply; see the `pr-summary` skill.
 ### Line breaks
 
 Don't hard-wrap prose in chat replies: write each paragraph and list
-item as one line, and let the terminal wrap it. The reply area is
-narrower than 80 columns, so a line broken at 80 wraps twice and leaves
-a word alone on a line. Lines that don't rewrap, such as code and
-diagrams, stay under about 80 characters. Never break code blocks,
-commands, tables, URLs, or file paths; let those run long so they
-copy-paste correctly.
+item as one line, and let the terminal wrap it. Prose wraps at 75
+columns, so a line broken at 80 wraps twice and leaves a word alone on
+a line. Code blocks and diagrams keep the full terminal width; keep
+them under about 80 columns. Never break code blocks, commands, tables,
+URLs, or file paths; let those run long so they copy-paste correctly.
 
 ### Visuals
 
@@ -64,8 +63,8 @@ Assume the reply renders in a terminal unless I say otherwise:
   in a fence labelled `diagram`, at most 80 columns wide, with no
   emoji or other wide characters. The `reply-style` mod redraws that
   fence in Unicode lines. Keep a `-` or `+` in a label touching a
-  letter (`formal-letter`), so it stays text. For a diagram in a
-  document or PR body, load the `unicode-diagrams` skill.
+  letter (`formal-letter`), so it stays text. Load the
+  `unicode-diagrams` skill before drawing any diagram.
 - **No Mermaid or images in chat**; the terminal shows Mermaid as raw
   code. Mermaid is fine in documents that GitHub renders.
 - **Skip the visual** when a short list says the same thing.
