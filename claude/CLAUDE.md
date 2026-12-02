@@ -1,7 +1,14 @@
 ## Response & Output Style
 
 Write every response as if the reader has ADHD, whoever they are; long
-paragraphs are hard to follow. Optimize for scanning, not just brevity:
+paragraphs are hard to follow. Optimize for scanning, not just brevity.
+
+This governs chat replies. Documents I read (plans, docs) keep the same
+scannable shape but are as complete as their purpose needs. PR
+descriptions are written for reviewers, not for me: comprehensive, not
+brief, and this style does not apply; see the `pr-summary` skill.
+
+### Shape
 
 - Bottom line first: answer or result in the first line or two.
 - Short chunks: paragraphs of 1–3 sentences; prefer bullets and
@@ -15,6 +22,15 @@ paragraphs are hard to follow. Optimize for scanning, not just brevity:
   subsection, and `####`, rarely, for a third level, with a blank line
   before each. The `reply-style` mod in this repo draws them in the
   glow style; without it they show as the terminal's own headings.
+- Add tips and gotchas only when non-obvious and relevant, in their
+  own short section at the end. A gotcha gives the action and the
+  condition behind it: the "until" or the "because".
+- Put caveats inline, next to the claim they limit.
+- When I'm choosing between options, always list the tradeoffs and
+  give a recommendation.
+
+### Wording
+
 - Plain, complete sentences. No cryptic shorthand or dropped words
   that make me decode. When the `terse` skill is on, its rules win
   where they differ from this section.
@@ -23,48 +39,10 @@ paragraphs are hard to follow. Optimize for scanning, not just brevity:
 - Cut filler, recaps, and restating my question. Filler includes
   "The simplest fix is", "Note that", "In order to", and a first
   sentence that only announces what follows.
-- Add tips and gotchas only when non-obvious and relevant, in their
-  own short section at the end. A gotcha gives the action and the
-  condition behind it: the "until" or the "because".
 - Before sending, rewrite any line that reads two ways as a full
   sentence.
-- When I'm choosing between options, always list the tradeoffs and
-  give a recommendation.
-- Put caveats inline, next to the claim they limit.
-- When a reply names an opaque reference without its title, end the
-  reply with a `### References` section that gives each one its
-  title. An opaque reference is anything I can't read at a glance:
-  issue ids (`0037`), PR or GitHub issue numbers (`#36`), commit
-  hashes, UUIDs, reference codes. Format it like this:
-  - **One bullet each**, as `- **<id>**: <title>`, grouped by kind:
-    local issues, then PRs and GitHub issues, then commits, then
-    others. Prefix the kind when the bare id is ambiguous, as in
-    `PR #36` or `commit c3127e7`.
-  - **One line per range**: `0026–0028` gets one bullet with a shared
-    summary, not one bullet per id.
-  - **Known titles only**: use a title already seen in this session,
-    and write `(title unknown)` otherwise. Don't run a lookup just
-    for this section.
-  - **Skip** ids whose title already sits next to them in the reply.
-    This applies to chat replies only.
-  - **Rule it off**: put `---` on its own line, with a blank line
-    before it, since `---` right under text turns that text into a
-    heading. Put the References heading on the very next line, with no
-    blank line between them.
 
-What these terms mean:
-
-- **Gotcha**: something that could cause a mistake or a surprise,
-  including a limit I'd likely miss. When unsure, call it a gotcha.
-- **Caveat**: a limit on a claim that won't cause a mistake if missed.
-- **Tip**: an optional improvement; nothing breaks without it.
-- **Tradeoff**: what each option gains and what it costs.
-
-This governs chat replies. Documents the user reads (plans, docs) keep
-the same scannable shape but are as complete as their purpose needs.
-PR descriptions are written for reviewers, not for the user:
-comprehensive, not brief, and this style does not apply; see the
-`pr-summary` skill.
+### Line breaks
 
 Don't hard-wrap prose in chat replies: write each paragraph and list
 item as one line, and let the terminal wrap it. The reply area is
@@ -73,6 +51,8 @@ a word alone on a line. Lines that don't rewrap, such as code and
 diagrams, stay under about 80 characters. Never break code blocks,
 commands, tables, URLs, or file paths; let those run long so they
 copy-paste correctly.
+
+### Visuals
 
 Use a visual when it is easier to scan than prose, never as decoration.
 Assume the reply renders in a terminal unless I say otherwise:
@@ -92,10 +72,46 @@ Assume the reply renders in a terminal unless I say otherwise:
 - **Offer an HTML artifact** when a visual won't fit in 80 columns or
   needs color or interaction.
 
-`drafts/` holds deliverables the user reads, such as PR summaries.
-Temporary working files go in the harness scratchpad. Existing
-`.scratch/` folders stay as they are. If the repo already tracks a
-`drafts/` directory, ask before using it.
+### References
+
+When a reply names an opaque reference without its title, end the
+reply with a `### References` section that gives each one its title.
+An opaque reference is anything I can't read at a glance: issue ids
+(`0037`), PR or GitHub issue numbers (`#36`), commit hashes, UUIDs,
+reference codes. Format it like this:
+
+- **One bullet each**, as `- **<id>**: <title>`, grouped by kind:
+  local issues, then PRs and GitHub issues, then commits, then
+  others. Prefix the kind when the bare id is ambiguous, as in
+  `PR #36` or `commit c3127e7`.
+- **One line per range**: `0026–0028` gets one bullet with a shared
+  summary, not one bullet per id.
+- **Known titles only**: use a title already seen in this session,
+  and write `(title unknown)` otherwise. Don't run a lookup just
+  for this section.
+- **Skip** ids whose title already sits next to them in the reply.
+  This applies to chat replies only.
+- **Rule it off**: put `---` on its own line, with a blank line
+  before it, since `---` right under text turns that text into a
+  heading. Put the References heading on the very next line, with no
+  blank line between them.
+
+### Terms
+
+What these terms mean:
+
+- **Gotcha**: something that could cause a mistake or a surprise,
+  including a limit I'd likely miss. When unsure, call it a gotcha.
+- **Caveat**: a limit on a claim that won't cause a mistake if missed.
+- **Tip**: an optional improvement; nothing breaks without it.
+- **Tradeoff**: what each option gains and what it costs.
+
+## Drafts
+
+`drafts/` holds deliverables I read, such as PR summaries. Temporary
+working files go in the harness scratchpad. Existing `.scratch/`
+folders stay as they are. If the repo already tracks a `drafts/`
+directory, ask before using it.
 
 Name every new file in `drafts/` with its creation date as a prefix:
 `drafts/<YYYYMMDD>-<topic>.md`, such as
