@@ -82,6 +82,21 @@ test('headings are drawn in the glow style, an h2 over a 75-column rule', async 
   await ui.unmount()
 })
 
+test('a long heading wraps under its text, with the prefix on every line', async $ => {
+  const long = "That line is a section banner, and right now it's the one line that doesn't redraw"
+  const ui = await $.ui.mount(MSG(`# ${long}\n\n## ${long}\n\n### ${long}`))
+
+  // 73 columns after the 2-column prefix; 74 inside an h1's padding.
+  const first = "That line is a section banner, and right now it's the one line that"
+  expect(await ui.find({ type: 'Text', text: `█ ${first}` })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: "█ doesn't redraw" })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: `▌ ${first}` })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: "▌ doesn't redraw" })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: " doesn't redraw " })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '─'.repeat(75) })).toBeDefined()
+  await ui.unmount()
+})
+
 test('headings and the h2 rule keep the default colour, h1 included', async $ => {
   const ui = await $.ui.mount(MSG('# One\n\n## Two\n\nText.'))
 
