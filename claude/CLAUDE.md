@@ -47,9 +47,10 @@ brief, and this style does not apply; see the `pr-summary` skill.
 Don't hard-wrap prose in chat replies: write each paragraph and list
 item as one line, and let the terminal wrap it. Prose wraps at 75
 columns, so a line broken at 80 wraps twice and leaves a word alone on
-a line. Code blocks and diagrams keep the full terminal width; keep
-them under about 80 columns. Never break code blocks, commands, tables,
-URLs, or file paths; let those run long so they copy-paste correctly.
+a line. Code blocks and diagrams keep the full terminal width. Write
+new code and diagrams to fit in 80 columns when you can. Never wrap or
+split a line that is already longer, such as a command, URL, file path
+or table row: let it run long so it copy-pastes correctly.
 
 ### Visuals
 
@@ -73,7 +74,7 @@ Assume the reply renders in a terminal unless I say otherwise:
 
 ### References
 
-When a reply names an opaque reference without its title, end the
+When a chat reply names an opaque reference without its title, end the
 reply with a `### References` section that gives each one its title.
 An opaque reference is anything I can't read at a glance: issue ids
 (`0037`), PR or GitHub issue numbers (`#36`), commit hashes, UUIDs,
@@ -89,7 +90,6 @@ reference codes. Format it like this:
   and write `(title unknown)` otherwise. Don't run a lookup just
   for this section.
 - **Skip** ids whose title already sits next to them in the reply.
-  This applies to chat replies only.
 - **Rule it off**: put `---` on its own line, with a blank line
   before it, since `---` right under text turns that text into a
   heading. Put the References heading on the very next line, with no
