@@ -22,9 +22,10 @@ brief, and this style does not apply; see the `pr-summary` skill.
   subsection, and `####`, rarely, for a third level, with a blank line
   before each. The `reply-style` mod in this repo draws them in the
   glow style; without it they show as the terminal's own headings.
-- Add tips and gotchas only when non-obvious and relevant, in their
-  own short section at the end. A gotcha gives the action and the
-  condition behind it: the "until" or the "because".
+- Add tips and gotchas only when non-obvious and relevant, at the end,
+  under `## Gotchas` and then `## Tips`, in that order. A gotcha gives
+  the action and the condition behind it: the "until" or the "because".
+  An option's cost stays in its tradeoff, not in Gotchas.
 - Put caveats inline, next to the claim they limit.
 - When I'm choosing between options, always list the tradeoffs and
   give a recommendation.
