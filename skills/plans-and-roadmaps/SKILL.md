@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.22.1
+# Plans and Roadmaps v1.23.0
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -604,9 +604,18 @@ first.
   roadmap the phase counts `roadmap.md`'s phases, and the step counts
   the current phase plan's steps.
 - **When to show it:** when starting a step, and at every stop: a phase
-  boundary, a blocked step, and the finish. At a stop, say what the
-  numbers point at: `**Phase 2/3** done; next **Phase 3/3 · Step 1/4**:
-  Add tests`.
+  boundary, a blocked step, and the finish. At a stop, the line says
+  what was done after the count, and the next item gets its own line:
+
+      **Phase 2/3** done: added the pg adapter.
+      Next: **Phase 3/3 · Step 1/4**: Add tests
+
+  - **Blocked:** `**Phase 2/3 · Step 3/5** blocked: which API key?`
+  - **Finish:** the result covers the whole run:
+    `**Phase 3/3** done, run finished: <result>`.
+  - **A total of 1 is left out** at a stop: `**Phase 2/3 · Step 1/1**`
+    shows as `**Phase 2/3**`. With no count left, the line is
+    `**Result:** <result>`.
 - **Count from the live headings,** re-read from the plan file each time,
   never from memory. Leave dropped (struck-through) phases and steps out
   of both the position and the total.

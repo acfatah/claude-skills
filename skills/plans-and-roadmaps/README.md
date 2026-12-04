@@ -14,7 +14,8 @@ split into phased plans and multi-session roadmaps.
   a step that waits on your answer with `⛔ … Blocked: <question>`.
 - **Opens each step and stop with a progress line,** such as
   **Phase 2/3 · Step 3/5**, counted from the plan's live headings, so
-  you always see how much is done and how much is left.
+  you always see how much is done and how much is left. At a stop, the
+  line also says what was done, so the result comes first.
 - **Writes a phase outcome** after each phase of a phased plan: what
   changed, deviations and new decisions, so a later session can resume
   without the old chat.

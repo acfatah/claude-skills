@@ -155,6 +155,18 @@ Before writing to `drafts/` in a git repo, make sure it is ignored: unless
 - **Checks per step.** For a task with several steps, give each step a
   check that proves it is done, as `Action -> verify: <check>`, and
   run that check before moving to the next step.
+- **Report the finish.** When a task that changed files or ran
+  commands ends, report in this order:
+  - **Result:** what changed or now works, in one line.
+  - **Checks:** each check run, with its command and outcome. Quote
+    the error when one fails.
+  - **Not done:** anything skipped, failing or unverified, and why;
+    `nothing` when there is none.
+
+  When the run has a count, as in a plan or an Auto-commit run, the
+  count opens the Result line: `**Phase 2/3** done: <result>`. A level
+  whose total is 1 is left out. A skill's own report lines follow
+  these.
 
 ## Plan documents
 
