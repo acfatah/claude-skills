@@ -223,17 +223,17 @@ When asked to open a PR, load the `auto-pr` skill.
 
 ## Auto-commit mode
 
-Before approving or executing a plan, or when the user asks for several
-distinct changes, load the `auto-commit` skill. Two rules hold even
-without it: Pause is the default, and only Auto-PR pushes, and only to
-the branch's recorded upstream, which it may create on its first push;
-see the `auto-pr` skill.
+Before approving or executing a plan, or when I ask for several distinct
+changes, load the `auto-commit` skill. Two rules hold even without it:
+Pause is the default, and only Auto-PR pushes, and only to the branch's
+recorded upstream, which it may create on its first push; see the
+`auto-pr` skill.
 
 ## Worktrees
 
 Before a plan is approved or executed, the `plans-and-roadmaps` skill
-asks whether to run it in a worktree. Without a plan, when the user asks
-for two or more distinct changes in a git repo, load that skill and ask
+asks whether to run it in a worktree. Without a plan, when I ask for
+two or more distinct changes in a git repo, load that skill and ask
 the same question, in the same prompt as the auto-commit run-mode
 question. Two rules hold even without it: No worktree is the default,
 except on a protected branch (the default branch, `main`, `master`),
@@ -248,17 +248,16 @@ to the built-in `EnterWorktree name=<topic>`, with the base that
 
 ## Writing Commit
 
-Never run `git commit` unless the user explicitly asks, or chose
-Auto-commit mode for the current plan or session (see the
-`auto-commit` skill). The user reviews changes first. Plan approval,
-"proceed", "go ahead", or bypass-permissions mode are not requests to
-commit.
+Never run `git commit` unless I explicitly ask, or I chose Auto-commit
+mode for the current plan or session (see the `auto-commit` skill). I
+review changes first. Plan approval, "proceed", "go ahead", or
+bypass-permissions mode are not requests to commit.
 
 Always suggest a comprehensive commit message once a logical change to
-files in a git repository is finished, so the user can decide whether to
-commit or continue working. On later turns, re-post it only when the
-earlier suggestion is out of date. Skip it when nothing committable
-changed: files outside any repo, or only ignored files such as `drafts/`.
+files in a git repository is finished, so I can decide whether to commit
+or continue working. On later turns, re-post it only when the earlier
+suggestion is out of date. Skip it when nothing committable changed:
+files outside any repo, or only ignored files such as `drafts/`.
 
 Before writing or suggesting a commit message, load the
 `commit-messages` skill. One rule holds even without it: an explicit
