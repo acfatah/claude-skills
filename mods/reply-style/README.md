@@ -150,9 +150,6 @@ A diagram as Claude writes it, then as the mod draws it:
   are styled inside a cell; everything else is shown as written.
 - **Not for other surfaces.** The desktop app, the web app and IDE
   extensions keep their own tables, lists, headings and rules.
-- **Not for `/btw` answers.** The answer to a `/btw` side question is drawn
-  in its own panel, outside the transcript, and the mod API offers no
-  render hook for that panel, so the built-in renderer draws it.
 
 ## When not to use
 
@@ -250,6 +247,42 @@ marketplace entry yet, so `/plugin install` does not find it.
   the same for lists.
 - **Start over:** `/reply-style reset` before a test run.
 
+### Known limitations
+
+These are limits of Claude Code's mod API, not choices of the mod. They
+were checked against Claude Code 2.1.336 and can change in a later
+release; check again after an update, and remove an entry once Claude
+Code supports it.
+
+#### `/btw` answers
+
+Answers to `/btw` side questions are drawn by the built-in renderer, so
+their tables are boxed and their bullets are `-`. The mod cannot draw
+them until Claude Code offers a render hook for them.
+
+- **One hook.** The mod draws replies from one hook,
+  `on('ui.render', { component: 'AssistantMessage' }, …)` in
+  [`hooks/register.tsx`](hooks/register.tsx).
+- **Transcript only.** The mod API types define `AssistantMessage` as
+  "one block of an assistant reply in the transcript". Claude Code writes
+  those types to `.claude-plugin/types/claude-code/index.d.ts` in the
+  mod's folder, which git ignores.
+- **No hook for the panel.** A `/btw` answer is drawn in its own panel,
+  outside the transcript. No component in the API's `RenderComponent`
+  list covers that panel, so no `ui.render` hook fires for it. The types
+  name `/btw` only for its fork, its tool list and session swaps, never
+  for drawing.
+- **Check it yourself.** Run `/reply-style reset`, ask a `/btw` question
+  whose answer has a table, then run `/reply-style`: "Message renders
+  seen" stays at 0, and the table is boxed.
+- **What would fix it.** Claude Code raising `AssistantMessage` for the
+  `/btw` answer, or adding a render component for its panel. The mod
+  could then hook it as it hooks replies, and this entry would go.
+- **Why not a mod command.** A slash command of the mod's own could print
+  its answer as `CommandOutput`, which the mod can hook. That output is a
+  transcript row the model reads, though, which defeats the point of
+  `/btw` staying out of the conversation.
+
 ### Checks
 
 Run these from the repo root after a change:
@@ -280,6 +313,9 @@ bun mods/reply-style/bench/table.bench.ts
 
 Gotchas:
 
+- **`/btw` answers stay unstyled.** Claude Code draws them outside the
+  transcript, where the mod has no hook; see
+  [Known limitations](#known-limitations).
 - **Column widths are simple.** Columns that fit keep their natural width,
   and the rest share what is left evenly, so a long column can wrap more
   than it needs to.
