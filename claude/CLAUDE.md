@@ -19,6 +19,9 @@ brief, and this style does not apply; see the `pr-summary` skill.
   first three words, so skimming works.
 - Give the bullets in one list the same shape, such as
   `**Label.** Action. Condition.`, so the point is where I expect it.
+- Nest lists at most two levels deep; a numbered list counts as a
+  level. When a third level seems needed, give the group its own
+  heading or bold label instead.
 - Use headings only when a reply covers two or more topics, one
   section each. A one-topic reply has none, except the Gotchas, Tips
   and References sections at its end. Use plain markdown: `##` for the
