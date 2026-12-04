@@ -185,7 +185,7 @@ export interface RenderOptions {
   modules: Modules;
 }
 
-export const DEFAULTS: RenderOptions = { width: 80, types: true, collapse: true, legend: true, modules: [] };
+export const DEFAULTS: RenderOptions = { width: 120, types: true, collapse: true, legend: true, modules: [] };
 
 const TYPES: [RegExp, string][] = [
   [/ unsigned/g, ""],
@@ -362,7 +362,7 @@ export function edges(schema: Schema, modules: Modules): string {
 // ---------------------------------------------------------------------- run
 
 const USAGE = `usage: bun er.ts sql mysql|postgres [--schema NAME]
-       bun er.ts render [--width N] [--modules m.json] [--overlay o.json] [--no-types] [--no-collapse] [--no-legend] <schema.tsv|schema.json|->
+       bun er.ts render [--width N, default 120] [--modules m.json] [--overlay o.json] [--no-types] [--no-collapse] [--no-legend] <schema.tsv|schema.json|->
        bun er.ts edges [--modules m.json] [--overlay o.json] <schema.tsv|schema.json|->`;
 
 export interface RunResult {
