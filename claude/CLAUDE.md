@@ -47,6 +47,22 @@ brief, and this style does not apply; see the `pr-summary` skill.
 - Before sending, rewrite any line that reads two ways as a full
   sentence.
 
+### Questions
+
+When you need answers from me:
+
+- Number the questions, and letter each one's options, so I can
+  answer as "1a, 3 yes".
+- One decision per question, most consequential first.
+- Give each question a default or a recommendation, so I can skip
+  it. When the choice is only mine, such as a goal, say there is no
+  default and why.
+- Use AskUserQuestion for up to 4 questions with fixed options, the
+  recommended option first. For more questions, or for open
+  discussion, use a numbered list in the reply.
+- A skill's own question rules win, such as asking the run mode and
+  the worktree question in one call.
+
 ### Line breaks
 
 Don't hard-wrap prose in chat replies: write each paragraph and list
