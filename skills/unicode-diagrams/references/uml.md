@@ -226,7 +226,7 @@ column, key and foreign key, in this notation.
    {"Core": ["users", "user_*", "groups"], "Memo": ["memo*"]}
    ```
 
-4. **Render** at the width the user asked for, 80 by default:
+4. **Render** at the width the user asked for, 120 by default:
 
    ```bash
    bun ${CLAUDE_SKILL_DIR}/scripts/er.ts render --width 120 --modules <scratchpad>/modules.json <scratchpad>/schema.tsv
@@ -239,6 +239,14 @@ column, key and foreign key, in this notation.
 - **Output.** A legend, then one `=== N. Module (k tables) ===` section per
   module, with as many boxes side by side as fit the width. Lines too long
   for their box wrap under the values.
+- **Width moves in steps.** A row holds as many boxes as fit their
+  longest lines, so a wider `--width` helps only when one more box fits.
+  Widths in between add empty space. 120 fits two typical boxes; 80 fits one.
+  Narrower boxes wrap more of their lines, but a module heading longer
+  than the width fails the check with `[width]`: shorten the module name.
+- **The pane must be wider than the drawing.** The reply sits indented in
+  the terminal, so a 120-column drawing needs a pane a few columns wider,
+  or its lines wrap and the redraw breaks.
 - **Folded columns.** `created_at` and `updated_at` become `+ timestamps`,
   and `deleted_at` becomes `+ soft deletes`; `--no-collapse` keeps them.
   `--no-types` drops the types, and `--no-legend` the legend.

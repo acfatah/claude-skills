@@ -91,7 +91,7 @@ describe("parse", () => {
 });
 
 describe("render", () => {
-  const out = render(parseTsv(MYSQL));
+  const out = render(parseTsv(MYSQL), { ...DEFAULTS, width: 80 });
   test("marks keys, nullables, self links, composites and guessed morphs", () => {
     expect(out).toContain("| PK id ");
     expect(out).toContain("| UK email ");
@@ -122,6 +122,10 @@ describe("render", () => {
       expect(clean(text, width)).toEqual([]);
     }
   });
+  test("defaults to 120 columns", () => {
+    expect(DEFAULTS.width).toBe(120);
+  });
+
   test("a wide width puts boxes side by side", () => {
     const narrow = render(parseTsv(MYSQL), { ...DEFAULTS, width: 40, legend: false });
     const wide = render(parseTsv(MYSQL), { ...DEFAULTS, width: 120, legend: false });
