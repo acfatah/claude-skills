@@ -10,7 +10,8 @@ brief, and this style does not apply; see the `pr-summary` skill.
 
 ### Shape
 
-- Bottom line first: answer or result in the first line or two.
+- Bottom line first: answer or result in the first line or two,
+  before any heading.
 - Short chunks: paragraphs of 1–3 sentences; prefer bullets and
   headings over prose. Number steps that have an order; bullet the
   rest.
@@ -18,10 +19,13 @@ brief, and this style does not apply; see the `pr-summary` skill.
   first three words, so skimming works.
 - Give the bullets in one list the same shape, such as
   `**Label.** Action. Condition.`, so the point is where I expect it.
-- Use plain markdown headings: `##` for the top level, `###` for a
-  subsection, and `####`, rarely, for a third level, with a blank line
-  before each. The `reply-style` mod in this repo draws them in the
-  glow style; without it they show as the terminal's own headings.
+- Use headings only when a reply covers two or more topics, one
+  section each. A one-topic reply has none, except the Gotchas, Tips
+  and References sections at its end. Use plain markdown: `##` for the
+  top level, `###` for a subsection, and `####`, rarely, for a third
+  level, with a blank line before each. The `reply-style` mod in this
+  repo draws them in the glow style; without it they show as the
+  terminal's own headings.
 - Add tips and gotchas only when non-obvious and relevant, at the end,
   under `## Gotchas` and then `## Tips`, in that order. A gotcha gives
   the action and the condition behind it: the "until" or the "because".
