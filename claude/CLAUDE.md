@@ -10,7 +10,8 @@ brief, and this style does not apply; see the `pr-summary` skill.
 
 ### Shape
 
-- Bottom line first: answer or result in the first line or two.
+- Bottom line first: answer or result in the first line or two,
+  before any heading.
 - Short chunks: paragraphs of 1–3 sentences; prefer bullets and
   headings over prose. Number steps that have an order; bullet the
   rest.
@@ -18,13 +19,17 @@ brief, and this style does not apply; see the `pr-summary` skill.
   first three words, so skimming works.
 - Give the bullets in one list the same shape, such as
   `**Label.** Action. Condition.`, so the point is where I expect it.
-- Use plain markdown headings: `##` for the top level, `###` for a
-  subsection, and `####`, rarely, for a third level, with a blank line
-  before each. The `reply-style` mod in this repo draws them in the
-  glow style; without it they show as the terminal's own headings.
-- Add tips and gotchas only when non-obvious and relevant, in their
-  own short section at the end. A gotcha gives the action and the
-  condition behind it: the "until" or the "because".
+- Use headings only when a reply covers two or more topics, one
+  section each. A one-topic reply has none, except the Gotchas, Tips
+  and References sections at its end. Use plain markdown: `##` for the
+  top level, `###` for a subsection, and `####`, rarely, for a third
+  level, with a blank line before each. The `reply-style` mod in this
+  repo draws them in the glow style; without it they show as the
+  terminal's own headings.
+- Add tips and gotchas only when non-obvious and relevant, at the end,
+  under `## Gotchas` and then `## Tips`, in that order. A gotcha gives
+  the action and the condition behind it: the "until" or the "because".
+  An option's cost stays in its tradeoff, not in Gotchas.
 - Put caveats inline, next to the claim they limit.
 - When I'm choosing between options, always list the tradeoffs and
   give a recommendation.
@@ -41,6 +46,22 @@ brief, and this style does not apply; see the `pr-summary` skill.
   sentence that only announces what follows.
 - Before sending, rewrite any line that reads two ways as a full
   sentence.
+
+### Questions
+
+When you need answers from me:
+
+- Number the questions, and letter each one's options, so I can
+  answer as "1a, 3 yes".
+- One decision per question, most consequential first.
+- Give each question a default or a recommendation, so I can skip
+  it. When the choice is only mine, such as a goal, say there is no
+  default and why.
+- Use AskUserQuestion for up to 4 questions with fixed options, the
+  recommended option first. For more questions, or for open
+  discussion, use a numbered list in the reply.
+- A skill's own question rules win, such as asking the run mode and
+  the worktree question in one call.
 
 ### Line breaks
 

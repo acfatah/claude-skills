@@ -13,8 +13,9 @@ feature you can turn on or off on its own:
 - **Headings:** glow's shapes in the terminal's default colour, bold: `#`
   with a space each side, `##` as `█ Title` over a dim 75-column rule, like
   a table's rules, `###` as `▌ Title`, and `####` as `│ Title`, not bold.
-  Deeper levels are bold alone. A heading right under a rule keeps no blank
-  line between them.
+  Deeper levels are bold alone. A heading too long for one line wraps under
+  its first word, with the prefix repeated on every line. A heading right
+  under a rule keeps no blank line between them.
 - **Rules:** a `---`, `***` or `___` line is kept as written and drawn dim.
 - **Width:** in a reply the mod draws, prose wraps at 75 columns from the
   text column, as in replies the built-in renderer draws, or at the

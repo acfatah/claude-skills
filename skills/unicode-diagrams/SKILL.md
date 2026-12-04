@@ -4,7 +4,7 @@ description: One design system for text diagrams - ASCII in chat for the reply-s
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/check.ts *), Bash(bun ${CLAUDE_SKILL_DIR}/scripts/er.ts *)
 ---
 
-# Unicode Diagrams v1.1.0
+# Unicode Diagrams v1.2.0
 
 Draw every text diagram with the same small set of glyphs and the same
 meanings, then check it with the bundled script before sending it. The
@@ -28,6 +28,9 @@ templates in [`references/uml.md`](references/uml.md).
 - **80 columns by default,** measured in display cells, not characters. A
   width the user names wins: pass it to the checker and `er.ts` as
   `--width N`.
+- **120 columns for a database schema,** which is `er.ts`'s default: two
+  table boxes fit side by side. Draw its overview at the same width, and
+  check both with `--width 120`.
 - **No diagram** when a short list says the same thing, or a table
   compares three or more items better. When it needs color, interaction
   or more than 80 columns that the user did not ask for, offer an HTML

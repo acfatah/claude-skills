@@ -5,7 +5,7 @@ import type { Feature } from './command'
 import { holdsTable, mayHold, segment, unwrap, worthDrawing } from './segment'
 import type { Item, Segment } from './segment'
 import { toUnicode } from './diagram'
-import { boxedRows, layout, spans } from './table'
+import { boxedRows, layout, wrap } from './table'
 import type { Line } from './table'
 
 // glow-style.json: inline code 203 on 236, list items `• `, indented 2;
@@ -125,24 +125,27 @@ export const register: Register = on => {
       return p.blankBefore || p.kind === 'heading' || p.kind === 'table' || prev.kind === 'table' ? 1 : 0
     }
 
-    // A heading's text, with inline code kept red on grey.
-    const headingText = (level: number, text: string) => {
+    // A heading's lines, with inline code kept red on grey. The text is
+    // wrapped here, not by the engine, so every line gets the prefix and
+    // starts under the first word, not under the prefix.
+    const headingLines = (level: number, text: string, prose: number) => {
       const h1 = level === 1
-      const parts = spans(text).map((s, i) =>
-        s.style === 'code' ? (
-          <Text key={`s${i}`} color={CODE_FG} backgroundColor={CODE_BG}>{s.text}</Text>
-        ) : (
-          s.text
-        ),
-      )
+      const prefix = PREFIX[level] ?? ''
+      const lines = wrap(text, Math.max(1, prose - prefix.length - (h1 ? 1 : 0)))
 
-      return (
-        <Text {...HEAD_COLOR[level]} bold={level !== 4}>
-          {PREFIX[level] ?? ''}
-          {parts}
+      return lines.map((line, l) => (
+        <Text key={`l${l}`} {...HEAD_COLOR[level]} bold={level !== 4}>
+          {prefix}
+          {line.map((s, i) =>
+            s.style === 'code' ? (
+              <Text key={`s${i}`} color={CODE_FG} backgroundColor={CODE_BG}>{s.text}</Text>
+            ) : (
+              s.text
+            ),
+          )}
           {h1 ? ' ' : ''}
         </Text>
-      )
+      ))
     }
 
     const item = (it: Item, i: number, columns: number, prose: number) => (
@@ -196,7 +199,7 @@ export const register: Register = on => {
 
           return (
             <Box key={key} flexDirection="column" marginTop={top}>
-              <Box width={prose}>{headingText(p.level, p.text)}</Box>
+              <Box width={prose} flexDirection="column">{headingLines(p.level, p.text, prose)}</Box>
               {p.level === 2 ? <Text dimColor>{'─'.repeat(Math.min(H2_RULE, columns))}</Text> : null}
             </Box>
           )

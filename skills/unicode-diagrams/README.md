@@ -19,8 +19,9 @@ draws database tables from a MySQL or Postgres schema dump.
 - **Caps the tier by target:** Tier 1 in a fenced block for a PR, issue
   body or markdown document, and ASCII for a commit message, log line or
   code comment. A repo whose existing diagrams are ASCII only keeps ASCII.
-- **Keeps your width.** 80 columns by default; a width you name, such as
-  120, goes to the checker and the generator as `--width`.
+- **Keeps your width.** 80 columns by default, and 120 for a database
+  schema; a width you name goes to the checker and the generator as
+  `--width`.
 - **Gives line styles fixed meanings:** light is normal, heavy is
   emphasis, double is a boundary, dashed is optional or async, rounded is a
   process or actor, square is data.
@@ -102,6 +103,37 @@ mod too. Without it, chat diagrams show as plain ASCII.
   Claude draws at Tier 1 or lower, counts columns by hand, says the
   diagram is unchecked, and offers the install command.
 - **`mysql` or `psql`,** only for a schema drawn with `er.ts`.
+
+## Choosing a width
+
+A database schema drawn by `er.ts` defaults to 120 columns. Other diagrams
+default to 80. The width moves in steps: a row holds as many table boxes as
+fit, so a width between two steps only adds empty space.
+
+Measured on one machine, rendering a 216-table MySQL schema in 13 modules:
+
+| `--width` | Boxes per row | Lines | Check |
+|---|---|---|---|
+| 60 | 1 | 3116 | 2 `[width]` errors, both module headings |
+| 80 | 1 | 3076 | clean |
+| 100 | 1 | 3076 | clean, same as 80 |
+| 120 | 2 | 1851 | clean |
+| 140 | 2 | 1811 | clean |
+| 160 | 2 | 1809 | clean |
+| 180 | 3 | 1426 | clean |
+
+- **120 is the default** because it halves the drawing's length compared
+  with 80 (40% fewer lines here) and still fits a wide terminal pane.
+- **80 suits a narrow pane.** One box per row, so a schema runs long.
+- **180 rarely pays.** It saved another 23% here, but few panes are that
+  wide.
+- **Below 80, boxes still fit.** They wrap more lines; only a module
+  heading longer than the width fails the check, so shorten the module
+  name.
+- **Leave the pane a few columns wider** than the drawing. The reply sits
+  indented, so a pane exactly 120 wide wraps a 120-column drawing.
+- **Draw the overview at the same width** and check it with
+  `--width 120`; the checker's own default is 80.
 
 ## Usage
 
