@@ -15,8 +15,10 @@ brief, and this style does not apply; see the `pr-summary` skill.
 - Short chunks: paragraphs of 1–3 sentences; prefer bullets and
   headings over prose. Number steps that have an order; bullet the
   rest.
-- Bold the key word or action in a bullet, and put the point in its
-  first three words, so skimming works.
+- Bold one span per bullet, sub-bullets included: its label, or else
+  its key word or action. Put the point in its first three words, so
+  skimming works. In prose, bold at most one term per paragraph. In a
+  table, bold only a label column; other cells stay plain.
 - Give the bullets in one list the same shape, such as
   `**Label.** Action. Condition.`, so the point is where I expect it.
 - Nest lists at most two levels deep; a numbered list counts as a
