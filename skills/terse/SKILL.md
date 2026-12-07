@@ -1,9 +1,9 @@
 ---
 name: terse
-description: Opt-in terse voice for chat replies, layered on the user's CLAUDE.md reply style: `→` for routes, sequences and state changes, articles dropped in fragments, and word caps per sentence and bullet. Load when the user says /terse, "terse mode", "terse on", "be terse", or asks whether terse is on. Stays on until "terse off", "stop terse" or "normal mode".
+description: Opt-in terse voice for chat replies, layered on the user's CLAUDE.md reply style: `→` for routes, sequences and state changes, articles dropped in fragments, and word caps per sentence and bullet, and guards that keep each fragment to one reading. Load when the user says /terse, "terse mode", "terse on", "be terse", or asks whether terse is on. Stays on until "terse off", "stop terse" or "normal mode".
 ---
 
-# Terse v1.0.0
+# Terse v1.1.0
 
 A denser voice for chat replies. It changes only the rules listed under
 Rules; every other rule in the user's `CLAUDE.md` still holds, the rules
@@ -48,6 +48,10 @@ Use `→` for exactly these, with one kind of relation per line:
   arrow turns the warning into a next step.
 - **Never for a cause.** `Cleanup → deletes branches.` reads as "then"
   or as "causes". Write "Cleanup deletes branches, so run it last."
+- **One action per segment.** In a "then" chain, each segment holds
+  one action: `Fetch threads → verify each claim → reply`, never
+  `Fetch and verify threads → reply`. Join two only when they happen
+  at once.
 - **Label with a colon,** not an arrow: `Mixed commits: split them.
   Refactor → PR 1, rest → cherry-pick.`
 - **`->` stays in code and in `diagram` fences.** The `reply-style` mod
@@ -60,6 +64,12 @@ Use `→` for exactly these, with one kind of relation per line:
 - **Keep them in sentences** that carry a condition, a negation or a
   question, and wherever dropping them gives two readings: "Close the
   PR that the bot opened", never "Close PR bot opened".
+- **Keep the article before a noun-or-verb word,** such as test,
+  build, commit or merge: `Run the test build`, because
+  `Run test build` also reads as "run the test, then build".
+- **At most 3 nouns in a row.** Break a longer stack with "of", "for"
+  or a verb: `Sent batch of replies to PR review threads`, never
+  `PR review thread reply batch sent`.
 
 ### 3. Word caps
 
@@ -84,6 +94,16 @@ Use `→` for exactly these, with one kind of relation per line:
   with the result at the end.
 - **No text** between routine calls, unless it clarifies, warns or
   disambiguates.
+- **Say who and when.** A status line leads with the verb, in its
+  tense: `Deleted branch.` or `Will delete branch.`, never
+  `Branch deleted.`, which hides who acted and whether it happened.
+
+### 6. One name per thing
+
+- **Same word, same thing,** through the whole reply: "worktree"
+  stays "worktree", never "tree" and then "WT".
+- **No new abbreviations** to meet a word cap. Split the sentence
+  instead.
 
 ## Where terse never applies
 
