@@ -2,9 +2,9 @@
 
 An [agent skill](https://skills.sh) that turns on a denser voice for chat
 replies, on top of the reply style in your `CLAUDE.md`. It adds `→` for
-routes, sequences and state changes, drops articles in fragments, and caps
-words per sentence and bullet. It stays on for the session until you turn
-it off.
+routes, sequences and state changes, drops articles in fragments, caps
+words per sentence and bullet, and adds guards that keep each fragment to
+one reading. It stays on for the session until you turn it off.
 
 ## What it is
 
@@ -20,6 +20,9 @@ it off.
   question keep them.
 - **Word caps.** 15 words per sentence, 25 per bullet, 2 sentences per
   prose paragraph.
+- **Guards for one reading.** One action per arrow segment, at most 3
+  nouns in a row, one name per thing, the article kept before a
+  noun-or-verb word, and status lines that lead with the verb.
 
 ## What it is not
 
