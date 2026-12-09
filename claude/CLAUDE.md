@@ -28,9 +28,9 @@ brief, and this style does not apply; see the `pr-summary` skill.
   section each. A one-topic reply has none, except the Gotchas, Tips
   and References sections at its end. Use plain markdown: `##` for the
   top level, `###` for a subsection, and `####`, rarely, for a third
-  level, with a blank line before each. The `reply-style` mod in this
-  repo draws them in the glow style; without it they show as the
-  terminal's own headings.
+  level, with a blank line before each. The `reply-style` mod from the
+  claude-skills repo draws them in the glow style; without it they show
+  as the terminal's own headings.
 - Add tips and gotchas only when non-obvious and relevant, at the end,
   under `## Gotchas` and then `## Tips`, in that order. A gotcha gives
   the action and the condition behind it: the "until" or the "because".
