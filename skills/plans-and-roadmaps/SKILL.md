@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.23.0
+# Plans and Roadmaps v1.24.0
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -80,10 +80,32 @@ copied instead; see Roadmap plans). Never overwrite what is already there:
 - A project `CLAUDE.md` may pin the exact destination directory. Where one
   does, it wins over this section.
 
+**Recording.** Every plan, single, phased or roadmap phase, records both
+paths in its first header line, written in plan mode before approval, so a
+fresh session after a context clear knows which file to edit and where the
+link is:
+
+    > **Plan file:** ~/.claude/plans/<slug>.md; link: <target>/.claude/plans/<topic>.md (to create). Edit the plan-mode file, never the link. See the plans-and-roadmaps skill.
+
+- **Real paths:** the plan-mode path as plan mode gives it, and the
+  absolute link path, which for a worktree plan is in the main checkout.
+  A roadmap phase links as `<topic>/phase_N_<subject>.md`.
+- **Drop `(to create)`** once the link exists: after `ln -s` succeeds, or
+  when `taken` turns out to be a link to this same file. After a `taken`
+  name gets the date suffix, record the final name.
+- **Real files have no Plan file line.** `roadmap.md`, a plan written as a
+  real file, and every copy made by Plan states, Check the link first, or
+  Finishing phase N drop the line from the copy; its state line records
+  the source instead.
+- **Older plans** carry the path at the end of their stop line, as
+  `… and wait. Plan file: ~/.claude/plans/<slug>.md`. Read it there, and
+  leave it as it is.
+
 ## Header lines
 
-Lines under a plan's title, such as the stop line, the run-mode line and
-the `> Worktree:` line, form one blockquote. The approval dialog shows it
+Lines under a plan's title, such as the `> Plan file:` line, the stop
+line, the run-mode line and the `> Worktree:` line, form one blockquote, in
+that order. The approval dialog shows it
 first, so format it for reading:
 
 - **Bold the label:** the leading words that name the line, with their
@@ -93,7 +115,9 @@ first, so format it for reading:
   stay plain.
 - **A lone `>` between lines,** so each starts on its own line:
 
-      > **Phased plan:** stop after each phase, write its outcome, show its commit message, and wait. Plan file: ~/.claude/plans/<slug>.md
+      > **Plan file:** ~/.claude/plans/<slug>.md; link: <target>/.claude/plans/<topic>.md (to create). Edit the plan-mode file, never the link. See the plans-and-roadmaps skill.
+      >
+      > **Phased plan:** stop after each phase, write its outcome, show its commit message, and wait.
       >
       > **Run mode:** Auto-commit. Commit each phase with its message and continue; stop on any gap. See the auto-commit skill.
       >
@@ -248,9 +272,9 @@ uncommitted changes. Untracked files count; ignored files do not.
   a worktree from origin/<base> may conflict. On conflict, stop and
   report. Nothing is lost: `stash apply` keeps the stash in the list.
 
-**Recording.** Write the answer as a line under the title, below the stop
-line and the run-mode line. Write `none` too, so execution does not ask
-again:
+**Recording.** Write the answer as a line under the title, below the
+`> Plan file:` line, the stop line and the run-mode line. Write `none`
+too, so execution does not ask again:
 
     > **Worktree:** feat/<topic> from <sha> at <main>/.claude/worktrees/<topic>; carry: copy. Create it if missing, then EnterWorktree with path. See the plans-and-roadmaps skill.
     > **Worktree:** feat/<topic> from origin/dev at <main>/.claude/worktrees/<topic>; carry: leave. Create it if missing, then EnterWorktree with path. See the plans-and-roadmaps skill.
@@ -679,8 +703,9 @@ itself (see Plan file location):
 - **The user decides** `paused/`, `superseded/` and `archived/`. Move there
   only when asked.
 - **Add a state line** under the title on every move out of the top level,
-  with the time from `date`. Write it into the copy, after copying. When
-  the plan was a link, end the line with its source path; omit that part
+  with the time from `date`. Write it into the copy, after copying, and
+  drop the copy's `> Plan file:` line. When the plan was a link, end the
+  line with its source path; omit that part
   for a plan that was already a real file:
 
       > Completed 2026-09-30 14:02. Copied from ~/.claude/plans/<slug>.md
@@ -738,8 +763,9 @@ first:
   edit. Checking both covers either clock. `mv` replaces the link itself,
   not its target. Works with GNU and BSD `find`.
 - **Add a state line** under the title of a frozen plan, with the time
-  from `date`. Edit the frozen file directly from then on, as after
-  Resume; never edit the old plan-mode file again.
+  from `date`, and drop its `> Plan file:` line. Edit the frozen file
+  directly from then on, as after Resume; never edit the old plan-mode
+  file again.
 
       > Frozen 2026-10-13 14:02 before plan-mode cleanup. Copied from ~/.claude/plans/<slug>.md
 
@@ -810,10 +836,11 @@ A plan with phases gets one commit per phase:
   user once why.
 - **Write the stop rule into the plan.** Approval can clear the context and
   start work from the plan alone, without this skill. So every phased plan
-  carries this line under its title, with the real plan-mode path (a
-  roadmap and its phase plans use their own lines; see Roadmap plans):
+  carries this line under its title, below the `> Plan file:` line (see
+  Plan file location; a roadmap and its phase plans use their own stop
+  lines; see Roadmap plans):
 
-      > **Phased plan:** stop after each phase, write its outcome, show its commit message, and wait. Plan file: ~/.claude/plans/<slug>.md
+      > **Phased plan:** stop after each phase, write its outcome, show its commit message, and wait.
 
   The line stays true for the plan's whole life; never remove it. The
   run-mode line and the `> Worktree:` line (see Worktrees) follow it, in
@@ -1007,11 +1034,13 @@ into `<topic>/roadmap.md`, never over an existing file or link:
 1. Read `roadmap.md`: Decisions and every earlier outcome. Read an earlier
    phase plan only when an outcome points to it.
 2. Run the baseline check from Phased plans before planning.
-3. Write the phase plan: under the title, the line below with real paths;
-   then a `## Context` section quoting the decisions and outcomes it depends
-   on, then `### Step N.M` items, then `### Phase N commit message`.
+3. Write the phase plan: under the title, the `> Plan file:` line with
+   the link `<target>/.claude/plans/<topic>/phase_N_<subject>.md`, then
+   the line below with real paths; then a `## Context` section quoting
+   the decisions and outcomes it depends on, then `### Step N.M` items,
+   then `### Phase N commit message`.
 
-       > **Roadmap phase N** of <target>/.claude/plans/<topic>/roadmap.md: after approval, link this plan as phase_N_<subject>.md, implement, write the Phase N outcome there, and stop. Plan file: ~/.claude/plans/<slug>.md
+       > **Roadmap phase N** of <target>/.claude/plans/<topic>/roadmap.md: after approval, link this plan as phase_N_<subject>.md, implement, write the Phase N outcome there, and stop.
 
    Below it, copy the run-mode line and a `> Worktree:` line built from the
    roadmap's Decisions, so a fresh session re-enters the same worktree. Do
@@ -1036,7 +1065,8 @@ into `<topic>/roadmap.md`, never over an existing file or link:
        cp "$src" "$p.tmp" && mv "$p.tmp" "$p"
 
    `mv` replaces the link itself, not its target. Replace the
-   `> Roadmap phase N …` line with `> Copied from ~/.claude/plans/<slug>.md`.
+   `> Roadmap phase N …` line with `> Copied from ~/.claude/plans/<slug>.md`,
+   and drop the `> Plan file:` line.
    Later edits, such as a revised commit message, go to the copy.
 4. Stop, show the phase's commit message, and wait, per Phased plans. In
    Auto-commit run mode, commit the phase with its message first, then
