@@ -224,7 +224,8 @@ When asked to suggest a PR, load the `pr-summary` skill. Two rules
 hold even without it: write a comprehensive suggestion to
 `drafts/PR_SUMMARY-<task>.md`, and keep that file untracked.
 
-When asked to open a PR, load the `auto-pr` skill.
+When asked to open a PR, load the `auto-pr` skill. To commit
+uncommitted work in a worktree and open a PR, I type `/open-pr`.
 
 ## Auto-commit mode
 
@@ -253,7 +254,8 @@ to the built-in `EnterWorktree name=<topic>`, with the base that
 
 ## Writing Commit
 
-Never run `git commit` unless I explicitly ask, or I chose Auto-commit
+Never run `git commit` unless I explicitly ask, I type a skill whose job
+is to commit, such as `/open-pr` (that run only), or I chose Auto-commit
 mode for the current plan or session (see the `auto-commit` skill). I
 review changes first. Plan approval, "proceed", "go ahead", or
 bypass-permissions mode are not requests to commit.

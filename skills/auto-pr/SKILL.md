@@ -3,7 +3,7 @@ name: auto-pr
 description: "Opt-in Auto-PR run mode: commit each change as Auto-commit does, then push the branch to its upstream and open or update a draft PR after a clean finish. Also covers a one-off request to push and open a PR for finished work. Load when the user picks Auto-PR in the auto-commit run-mode question, when a plan's run-mode line says Auto-PR, or when the user says \"auto-PR\", \"open a PR when done\", \"open a PR\", \"create a PR\", or \"push and open a PR\". Depends on the auto-commit skill for the commit loop."
 ---
 
-# Auto-PR v1.8.0
+# Auto-PR v1.8.1
 
 ## What it adds to Auto-commit
 
@@ -261,7 +261,8 @@ nothing is merged or sent for review until the user does it.
   branch does not apply. Suggest a topic branch first.
 - **Uncommitted changes:** if `git status --short` shows any, say so in
   one line. Never commit them; a commit needs its own request. Ask whether
-  to go on with the committed work only.
+  to go on with the committed work only. To commit them in a worktree
+  first, suggest the user type `/open-pr` (the `open-pr` skill).
 - **Base:** the default branch, unless the user names another.
 - **Summary file:** reuse an existing `drafts/PR_SUMMARY-<task>.md` for
   this branch's work, else pick a snake_case topic, as Recording the
