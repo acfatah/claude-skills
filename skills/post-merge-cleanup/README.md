@@ -4,9 +4,10 @@ An [agent skill](https://skills.sh) that cleans up after a merged PR. It
 removes the PR's worktree, then its local branch, then its remote branch,
 for one branch per run, together with that branch's fork sub-branches. It
 checks first that nothing can be lost, shows one summary, and asks once,
-or not at all with `--yes`. With `--dry-run` it shows the summary and
-stops. With `--closed`, it also cleans up after a PR closed without
-merging.
+or not at all with `--yes`. Last, it fast-forwards the branch the PR
+merged into, such as `main`, unless you add `--no-pull`. With `--dry-run`
+it shows the summary and stops. With `--closed`, it also cleans up after
+a PR closed without merging.
 
 ## What it is
 
@@ -50,6 +51,12 @@ merging.
 - **Runs in order:** `git worktree remove`, `git branch -D`,
   `git push origin --delete`, `git fetch --prune origin`. Parts that are
   already gone are reported and skipped.
+- **Updates the PR's base last.** It fast-forwards the branch the PR
+  merged into, read from the PR's `baseRefName`: `main` for most PRs,
+  `dev` or a topic branch for others. Where that branch is checked out in
+  the main checkout it runs `git pull --ff-only`; where it is checked out
+  nowhere, `git fetch origin <base>:<base>`. It never merges, rebases or
+  resets. `--no-pull` skips it.
 - **Reports how to undo** each part, with the real SHA.
 
 ## What it is not
@@ -107,6 +114,8 @@ ln -sfn "$PWD/skills/post-merge-cleanup" ~/.claude/skills/post-merge-cleanup
   merged, or worktree they load it; alone they do not.
 - **By name, always.** `/post-merge-cleanup …` or "use the
   post-merge-cleanup skill".
+- **Flags:** `--yes` (or `-y`), `--dry-run`, `--closed` and `--no-pull`,
+  anywhere in the arguments.
 - **What Claude asks back:** one summary with **Clean up** or **Cancel**.
   With `--yes`, nothing: it prints the summary and cleans up. With
   `--dry-run`, nothing either: it prints the summary and stops. For a
@@ -120,7 +129,9 @@ ln -sfn "$PWD/skills/post-merge-cleanup" ~/.claude/skills/post-merge-cleanup
 - **Fork sub-branch:** "Clean up `feat/login--tests`, it's merged into
   `feat/login`."
 - **By PR number:** "/post-merge-cleanup 42"
-- **Without a prompt:** `/post-merge-cleanup 42 --yes`
+- **Without a prompt:** `/post-merge-cleanup 42 --yes`, which also
+  pulls the base, as "PR merged, clean up with yes, then pull main" asked.
+- **Keep the base as it is:** `/post-merge-cleanup 42 --yes --no-pull`
 - **Preview only:** `/post-merge-cleanup 42 --dry-run`
 - **Closed, not merged:** `/post-merge-cleanup 42 --closed`
 - **By worktree path:** "Remove the worktree at
@@ -175,6 +186,10 @@ Gotchas:
 - **Squash-merged sub-branches need git 2.38+.** The check uses
   `git merge-tree --write-tree`; on an older git, or on a conflict, it
   fails and the run stops.
+- **The base update is skipped, not forced.** It skips a closed PR, a
+  sub-branch, a base with no local copy, and a base checked out in
+  another worktree. A base with its own local commits fails the
+  fast-forward; the report shows both SHAs and the cleanup stays done.
 - **Undo restores branches, not ignored files.** The report gives
   `git branch <b> <sha>` and `git push origin <sha>:refs/heads/<b>`, but
   deleted ignored files do not come back.

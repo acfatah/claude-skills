@@ -1,27 +1,29 @@
 ---
 name: post-merge-cleanup
-description: "Clean up after a merged PR: remove its worktree, then its local branch, then its remote branch, after safety checks and one confirmation, or none with `--yes`; `--dry-run` previews and removes nothing; `--closed` also accepts a PR closed without merging. Load when the user says \"PR merged\", \"PR closed\", \"clean up the branch\", \"remove the worktree\", \"delete the merged branch\", \"abandoned branch\", or /post-merge-cleanup. \"cleanup\" and \"housekeeping\" load it only next to PR, branch, merged, or worktree context, never alone. Not for code cleanup."
+description: "Clean up after a merged PR: remove its worktree, then its local branch, then its remote branch, after safety checks and one confirmation, or none with `--yes`, then fast-forward the PR's base branch unless `--no-pull`; `--dry-run` previews and removes nothing; `--closed` also accepts a PR closed without merging. Load when the user says \"PR merged\", \"PR closed\", \"clean up the branch\", \"remove the worktree\", \"delete the merged branch\", \"abandoned branch\", or /post-merge-cleanup. \"cleanup\" and \"housekeeping\" load it only next to PR, branch, merged, or worktree context, never alone. Not for code cleanup."
 ---
 
-# Post-merge Cleanup v1.6.0
+# Post-merge Cleanup v1.7.0
 
 After a PR merges, the same three things are left behind: its worktree, its
 local branch, and its remote branch. This skill removes them, in that order,
 for **one branch per run**, together with that branch's fork sub-branches.
 It checks first that nothing can be lost, shows one summary, asks once (or
-not at all with `--yes`), then runs every step. With `--dry-run` it stops
-after the summary. With `--closed`, it also cleans up after a PR that was
-closed without merging.
+not at all with `--yes`), then runs every step. Last, it fast-forwards the
+branch the PR merged into, so the main checkout has the merge; `--no-pull`
+skips that. With `--dry-run` it stops after the summary. With `--closed`,
+it also cleans up after a PR that was closed without merging.
 
 It never sweeps all merged branches. One run, one branch and its own
 sub-branches.
 
 ## Resolve the target
 
-The input may also carry `--yes` or `-y`, `--dry-run`, and `--closed`,
-anywhere in the arguments. Note each and strip it before resolving the
-target (see Skip the confirmation: `--yes`, Preview only: `--dry-run`, and
-Closed PRs: `--closed`). The rest of the input is one of:
+The input may also carry `--yes` or `-y`, `--dry-run`, `--closed` and
+`--no-pull`, anywhere in the arguments. Note each and strip it before
+resolving the target (see Skip the confirmation: `--yes`, Preview only:
+`--dry-run`, Closed PRs: `--closed`, and Update the base). The rest of
+the input is one of:
 
 - **a branch name;**
 - **a PR number:** take its `headRefName` from
@@ -99,7 +101,7 @@ it runs the `git -C` checks directly and skips this early `ExitWorktree`.
 
 - **PR merged or closed.**
 
-      gh pr list --head <b> --state all --json number,url,state,mergedAt,closedAt,headRefOid
+      gh pr list --head <b> --state all --json number,url,state,mergedAt,closedAt,headRefOid,baseRefName
 
   Stop if `gh` is missing or not logged in. Never fall back to
   `git branch --merged`: it misses squash and rebase merges.
@@ -213,6 +215,9 @@ shows:
 - **Ignored files** that will be deleted with the worktree, or "none";
 - **Databases** the worktree uses of its own, which stay behind (see
   Worktree databases), or "none";
+- **Base update:** what step 5 will do to `<base>` (see Update the base):
+  pull in `<main>`, fast-forward the local branch, or "skipped" with the
+  reason;
 - **Warnings:** that the session leaves `<wt>` first, or that it has left
   `<wt>` when a safety check already left it, or, for a session launched
   inside `<wt>`, that it stays and must restart from `<main>`; or the
@@ -303,6 +308,32 @@ with `EnterWorktree path=<wt>`.
   `--closed` is listed as a failure, with the command that adds it.
 - **This run only:** never remember it. The next run needs it again.
 
+## Update the base
+
+After a merge, the branch the PR merged into is behind `origin`. Step 5 of
+Execute fast-forwards it, so the main checkout has the merge.
+
+- **`<base>`** is the run's PR's `baseRefName`: `main` for most PRs, but
+  `dev` or a topic branch for a PR merged there. Never assume the default
+  branch.
+- **Skipped,** with the reason in the summary and the report, when:
+  - **the user typed `--no-pull`;**
+  - **the run's PR was closed, not merged:** nothing reached `<base>`;
+  - **the target is a sub-branch:** it has no PR; its work is in `<t>`
+    on this machine already;
+  - **`baseRefName` is empty,** or `git ls-remote --heads origin <base>`
+    finds nothing;
+  - **there is no local `<base>`:** `git fetch --prune origin` in step 4
+    already refreshed `origin/<base>`;
+  - **`<base>` is checked out in a worktree other than `<main>`:** name
+    it. Updating it there could disturb another session.
+- **Fast-forward only.** Never merge, rebase or reset `<base>`. If the
+  fast-forward fails, because the local branch has its own commits or
+  local changes would be overwritten, report git's message and the two
+  SHAs. The cleanup itself is already done.
+- **Who sets `--no-pull`:** only the user, in their own invocation, as
+  with `--yes`. It does not change any other step.
+
 ## Execute
 
 A `--dry-run` never reaches this section.
@@ -322,8 +353,8 @@ session does not sit in a deleted directory.
 
 Then run in this order, each as `git -C <main> …`. If a step fails, stop
 there and report what was done and what was not. With sub-branches, run
-steps 0 to 3 for each sub-branch first, then for the topic branch; step 4
-runs once, at the end.
+steps 0 to 3 for each sub-branch first, then for the topic branch; steps 4
+and 5 run once, at the end.
 
 0. **Only when `<b>` is checked out in `<main>`:**
    `git -C <main> switch <default>`, or `git -C <main> switch <t>` for a
@@ -339,6 +370,15 @@ runs once, at the end.
    The push exits non-zero with `remote ref does not exist` when someone
    deleted it since; treat that as already gone, not as a failure.
 4. **Prune remote-tracking refs:** `git fetch --prune origin`.
+5. **Update the base,** unless Update the base skips it. First note its
+   tip, `git -C <main> rev-parse <base>`, for the undo. Then, by where
+   `<base>` is checked out, from `git worktree list --porcelain`:
+   - **In `<main>`:** `git -C <main> pull --ff-only origin <base>`.
+   - **Nowhere:** `git -C <main> fetch origin <base>:<base>`. Git updates
+     the local branch only when that is a fast-forward.
+
+   A failure here does not undo steps 0 to 4; report it as Update the base
+   says.
 
 ## Report
 
@@ -358,6 +398,13 @@ worktree, since no prompt showed them first.
 List the databases from Worktree databases again as left in place; the
 undo steps do not touch them.
 
+**Base:** `<base>` moved from `<old>` to `<new>`, or "already up to date",
+or "skipped" with the reason. The undo, offered but never run:
+
+- **Pulled in `<main>`:** `git -C <main> reset --keep <old>`. It refuses
+  rather than drop local changes.
+- **Fast-forwarded elsewhere:** `git branch -f <base> <old>`.
+
 ## Never
 
 - **`--force`** on any command, including `git worktree remove`.
@@ -371,4 +418,7 @@ undo steps do not touch them.
 - **Clean up after a closed, unmerged PR** unless the user typed
   `--closed`.
 - **Clean up a branch with an open PR,** even with `--closed`.
-- **Remember the confirmation, `--yes`, or `--closed`,** for a later run.
+- **Merge, rebase or reset the base branch,** or update any branch but
+  the run's PR's `baseRefName`.
+- **Remember the confirmation, `--yes`, `--closed` or `--no-pull`,** for a
+  later run.
