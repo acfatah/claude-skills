@@ -127,6 +127,8 @@ What these terms mean:
 
 - **Gotcha**: something that could cause a mistake or a surprise,
   including a limit I'd likely miss. When unsure, call it a gotcha.
+- **Pitfall**: a gotcha; file it under Gotchas, never in its own
+  section.
 - **Caveat**: a limit on a claim that won't cause a mistake if missed.
 - **Tip**: an optional improvement; nothing breaks without it.
 - **Tradeoff**: what each option gains and what it costs.
