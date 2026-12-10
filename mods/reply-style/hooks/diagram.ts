@@ -201,10 +201,12 @@ export const toUnicode = (text: string): string => {
   // arrowhead, and touches no letter or digit at either end. A run with a
   // `=` needs a `+` as well, so `a == b` and `==>` stay text.
   const line = rows.map(row => row.map(() => false))
-  // A one-word label inside a line, `--no-->` or `<--yes--`: two dashes or
-  // more on each side, an arrowhead at one end at least, and no letter or
-  // digit beyond either end. Without the arrowhead, `--force--` is text.
-  const LABELLED = /(?<![\p{L}\p{N}_])(<?-{2,})[\p{L}\p{N}_]+(-{2,}>?)(?![\p{L}\p{N}_])/gu
+  // A label inside a line, `--no-->`, `<--yes--` or `--tool call-->`: words
+  // with one space between them, two dashes or more on each side, an
+  // arrowhead at one end at least, and no letter or digit beyond either
+  // end. Without the arrowhead, `--force--` is text.
+  const LABELLED =
+    /(?<![\p{L}\p{N}_])(<?-{2,})[\p{L}\p{N}_]+(?: [\p{L}\p{N}_]+)*(-{2,}>?)(?![\p{L}\p{N}_])/gu
   rows.forEach((row, r) => {
     const cells = row.join('')
     for (const m of cells.matchAll(LABELLED)) {

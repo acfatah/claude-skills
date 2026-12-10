@@ -63,6 +63,17 @@ test('a label inside a line, across and down', () => {
   expect(draw('a <--yes-- b')).toEqual(['a ◀──yes── b'])
 })
 
+test('a label of several words inside a line', () => {
+  expect(draw('LLM --tool call--> API --data--> LLM')).toEqual([
+    'LLM ──tool call──▶ API ──data──▶ LLM',
+  ])
+  expect(draw('a <--on retry-- b')).toEqual(['a ◀──on retry── b'])
+  // Without an arrowhead, or with two spaces between words, it stays text.
+  for (const text of ['run --dry run-- now', 'a --tool  call--> b']) {
+    expect(toUnicode(text)).toBe(text)
+  }
+})
+
 test('a word between dashes that is not inside a line stays text', () => {
   const text = 'x--no-->y --force-- a-b-c --dry-run'
   expect(toUnicode(text)).toBe(text)
