@@ -45,7 +45,7 @@ export const BUILT_INS = [
   "context", "cost", "debug", "doctor", "exit", "fast", "fork", "help",
   "hooks", "init", "login", "logout", "loop", "mcp", "memory", "model",
   "permissions", "plugin", "recap", "resume", "review", "schedule",
-  "security-review", "simplify", "skill-doctor", "skills", "status",
+  "security-review", "ship", "simplify", "skill-doctor", "skills", "status",
   "workflows",
 ];
 
