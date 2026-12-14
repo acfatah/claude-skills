@@ -1,4 +1,4 @@
-# doc-freshness-review
+# doc-refresh
 
 An [agent skill](https://skills.sh) that reviews a document as one that may
 not have been updated for a long time, fixes what it can confirm straight
@@ -31,7 +31,7 @@ no report file unless you ask.
 - **Not a blind editor.** It never applies an Unverified finding, a gap or
   a contradiction unless you pick it.
 - **Not a report generator.** It writes a file only with `--save`, as
-  `drafts/FRESHNESS-<doc-slug>.md`, overwritten on rerun and offered for
+  `drafts/DOC_REFRESH-<doc-slug>.md`, overwritten on rerun and offered for
   deletion once nothing is pending.
 - **Not a trend chaser.** A newer alternative existing is not a finding; it
   flags only what is deprecated, removed, broken, insecure, or no longer
@@ -53,13 +53,13 @@ is a proofread, not a freshness review.
 ## Install
 
 ```bash
-bunx skills add acfatah/claude-skills -s doc-freshness-review -a claude-code -g -y
+bunx skills add acfatah/claude-skills -s doc-refresh -a claude-code -g -y
 ```
 
 For local development, link the folder instead:
 
 ```bash
-ln -sfn "$PWD/skills/doc-freshness-review" ~/.claude/skills/doc-freshness-review
+ln -sfn "$PWD/skills/doc-refresh" ~/.claude/skills/doc-refresh
 ```
 
 It uses Context7 and WebSearch to verify claims when they are available;
@@ -72,9 +72,9 @@ pending.
 
 - **By name only.** Model invocation is disabled, so Claude never loads it
   from a description match, and a question such as "is this doc still
-  accurate?" never edits the doc. Type `/doc-freshness-review`.
+  accurate?" never edits the doc. Type `/doc-refresh`.
 - **Arguments:** the document, as a path or URL, and `--save` to also
-  write the report to `drafts/FRESHNESS-<doc-slug>.md`.
+  write the report to `drafts/DOC_REFRESH-<doc-slug>.md`.
 - **What Claude asks back:** the document, when none was given; which
   pending findings to apply; whether to switch to write mode when the doc
   has uncommitted changes; and, with `--save`, whether to delete the
@@ -82,14 +82,14 @@ pending.
 
 ### Example prompts
 
-- **Repo doc:** `/doc-freshness-review docs/setup.md`
-- **README:** `/doc-freshness-review README.md`
-- **Keep a record:** `/doc-freshness-review docs/architecture.md --save`
-- **Web page:** `/doc-freshness-review <URL>`. It reviews read-only.
+- **Repo doc:** `/doc-refresh docs/setup.md`
+- **README:** `/doc-refresh README.md`
+- **Keep a record:** `/doc-refresh docs/architecture.md --save`
+- **Web page:** `/doc-refresh <URL>`. It reviews read-only.
 
 ### Walkthrough
 
-1. **Run.** `/doc-freshness-review docs/setup.md`
+1. **Run.** `/doc-refresh docs/setup.md`
 2. **Frame.** Claude states write or read-only mode, then the doc's
    purpose, audience, type and estimated date written.
 3. **Check and review.** It runs the mechanical checks, reads each

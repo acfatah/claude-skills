@@ -1,11 +1,11 @@
 ---
-name: doc-freshness-review
+name: doc-refresh
 description: Review a document that may not have been updated for a long time - outdated information, drift from the codebase and the ecosystem, gaps, contradictions and stale sections - with sourced, severity-ranked findings; applies confirmed fixes straight to the doc, stamps its version or Last reviewed date, and lists the rest in chat to pick
 argument-hint: <path|URL> [--save]
 disable-model-invocation: true
 ---
 
-# Doc Freshness Review v0.0.1
+# Doc Refresh v0.0.1
 
 Review one document as something that may not have been touched in a long
 time. Find what is outdated, drifted, missing, contradictory or abandoned,
@@ -174,7 +174,7 @@ In write mode, apply each finding the Apply policy marks "apply directly",
 then the Review stamp. In read-only mode, skip this step.
 
 With `--save`, write the full report first, before any edit, to
-`drafts/FRESHNESS-<doc-slug>.md`, overwriting an earlier one for the same
+`drafts/DOC_REFRESH-<doc-slug>.md`, overwriting an earlier one for the same
 doc. In a git repo, first make sure `drafts/` is ignored. This fixed name
 replaces the user's dated drafts name on purpose: one file per doc, at
 most.
@@ -233,7 +233,7 @@ Apply the picked ones, and update the stamp if the change moved it from
 patch to minor. Show `git diff --stat -- <file>`. Suggest a commit message
 when the doc is in a git repo.
 
-With `--save`, offer to delete `drafts/FRESHNESS-<doc-slug>.md` once no
+With `--save`, offer to delete `drafts/DOC_REFRESH-<doc-slug>.md` once no
 finding is left pending.
 
 Done when the user has answered, and any picked fix shows in the diff.
