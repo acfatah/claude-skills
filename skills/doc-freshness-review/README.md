@@ -70,10 +70,11 @@ pending.
 
 ### How it loads
 
-- **By description match.** Ask whether a doc is still accurate or up to
-  date, or to review it for staleness, drift or rot.
-- **By name, always.** `/doc-freshness-review <path or URL> [--save]` or
-  "use the doc-freshness-review skill".
+- **By name only.** Model invocation is disabled, so Claude never loads it
+  from a description match, and a question such as "is this doc still
+  accurate?" never edits the doc. Type `/doc-freshness-review`.
+- **Arguments:** the document, as a path or URL, and `--save` to also
+  write the report to `drafts/FRESHNESS-<doc-slug>.md`.
 - **What Claude asks back:** the document, when none was given; which
   pending findings to apply; whether to switch to write mode when the doc
   has uncommitted changes; and, with `--save`, whether to delete the
@@ -81,15 +82,14 @@ pending.
 
 ### Example prompts
 
-- **Repo doc:** "Is `docs/setup.md` still accurate?"
-- **README:** "Review the README for anything outdated."
-- **Keep a record:** "/doc-freshness-review docs/architecture.md --save"
-- **Web page:** "Check this guide for drift: <URL>." It reviews read-only.
-- **Runbook:** "This deploy runbook is from 2023, what's stale?"
+- **Repo doc:** `/doc-freshness-review docs/setup.md`
+- **README:** `/doc-freshness-review README.md`
+- **Keep a record:** `/doc-freshness-review docs/architecture.md --save`
+- **Web page:** `/doc-freshness-review <URL>`. It reviews read-only.
 
 ### Walkthrough
 
-1. **Ask.** "Is `docs/setup.md` still accurate?"
+1. **Run.** `/doc-freshness-review docs/setup.md`
 2. **Frame.** Claude states write or read-only mode, then the doc's
    purpose, audience, type and estimated date written.
 3. **Check and review.** It runs the mechanical checks, reads each

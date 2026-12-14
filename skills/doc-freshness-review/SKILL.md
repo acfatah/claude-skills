@@ -1,6 +1,8 @@
 ---
 name: doc-freshness-review
-description: Audit a document that may not have been updated for a long time - outdated information, drift from the codebase and the ecosystem, gaps, contradictions and stale sections - with sourced, severity-ranked findings. Applies confirmed mechanical fixes straight to the doc, bumps its version marker or Last reviewed date, and lists the rest in chat for the user to pick; no report file unless --save. Load when the user asks to review a doc for staleness, freshness, drift or rot, asks "is this doc still accurate / up to date", or wants an old README, guide, runbook or design doc refreshed.
+description: Review a document that may not have been updated for a long time - outdated information, drift from the codebase and the ecosystem, gaps, contradictions and stale sections - with sourced, severity-ranked findings; applies confirmed fixes straight to the doc, stamps its version or Last reviewed date, and lists the rest in chat to pick
+argument-hint: <path|URL> [--save]
+disable-model-invocation: true
 ---
 
 # Doc Freshness Review v0.0.1
