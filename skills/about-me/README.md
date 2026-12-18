@@ -1,0 +1,87 @@
+# about-me
+
+An [agent skill](https://skills.sh) that interviews you and writes the
+`## About me` section of your global `CLAUDE.md`: your role, your skills
+grouped by recency, your default stack and environment, how you work, and
+what you want to learn. A second run summarizes the section, then updates
+it, adds to it, or only shows it. `/about-me project` writes a project's
+`## Quality bar` instead.
+
+## What it is
+
+- **An interview.** Rounds of up to 4 questions, each with a default or a
+  reason it has none. It proposes what the machine shows, such as the OS,
+  WSL, shell, editor and package managers, for you to confirm.
+- **Skills by recency.** "Use daily", "Used before, may be rusty" and "New
+  to me" tell Claude what to skip, what to refresh and what to explain.
+- **An updater.** On a second run it summarizes each field, flags a
+  section older than 90 days and missing fields, then asks which fields to
+  update, then what to add. Answering no to both writes nothing.
+- **Careful writes.** It shows the draft, or a before and after of the
+  changed lines, and writes only after you confirm. It edits the section in
+  place, through a symlinked `CLAUDE.md` too.
+
+## What it is not
+
+- **Not automatic.** Model invocation is off: Claude never edits your
+  `CLAUDE.md` unless you type `/about-me`.
+- **Not coaching rules.** It describes you; it does not tell Claude how to
+  teach or challenge you.
+- **Not a biography.** It leaves out company names, job history,
+  personality instructions and project details, and says why when you give
+  them.
+- **Not a style guide.** It skips what your file already says, such as
+  commit or reply-style rules.
+
+## When not to use
+
+- **You want one project's rules** → `/about-me project` for its quality
+  bar, or edit that project's `CLAUDE.md` for anything else.
+- **You want a one-off change of tone** → say it in the chat; the section
+  applies to every session.
+
+**Negative example:** "Help me get better at Rust" should not load it. That
+is a request to teach now; the skill only writes your `CLAUDE.md`, and only
+when you type `/about-me`.
+
+## Install
+
+```bash
+bunx skills add acfatah/claude-skills -s about-me
+```
+
+Or directly for a specific agent, globally:
+
+```bash
+bunx skills add acfatah/claude-skills -s about-me -a claude-code -g -y
+```
+
+## Usage
+
+### How it loads
+
+- **By name only.** `/about-me`, or `/about-me project`. Model invocation
+  is off, so a description match does not load it.
+- **What Claude asks back:** on a first run, the interview; on a later
+  run, which fields to update, then what to add. Before writing, it asks
+  you to confirm the draft. Outside a git repo, `/about-me project` stops.
+
+### Example prompts
+
+- **First run:** "/about-me"
+- **Update after a year:** "/about-me", then pick the stale "Use daily"
+  field.
+- **Only look:** "/about-me", then answer "None" to update and no to add.
+- **Fill a gap:** "/about-me", then answer "None" to update and pick a
+  missing field to add.
+- **Project quality bar:** "/about-me project"
+
+Gotchas: the new section applies from the next session, and a
+`~/.claude/CLAUDE.md` linked into a repo shows the write as an uncommitted
+change; see [SKILL.md → Gotchas](SKILL.md#gotchas).
+
+The full rules are in [`SKILL.md`](SKILL.md).
+
+## License
+
+[MIT](../../LICENSE)
