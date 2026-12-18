@@ -3,7 +3,7 @@ name: post-merge-cleanup
 description: "Clean up after a merged PR: remove its worktree, then its local branch, then its remote branch, after safety checks and one confirmation, or none with `--yes`, then fast-forward the PR's base branch unless `--no-pull`; `--dry-run` previews and removes nothing; `--closed` also accepts a PR closed without merging. Load when the user says \"PR merged\", \"PR closed\", \"clean up the branch\", \"remove the worktree\", \"delete the merged branch\", \"abandoned branch\", or /post-merge-cleanup. \"cleanup\" and \"housekeeping\" load it only next to PR, branch, merged, or worktree context, never alone. Not for code cleanup."
 ---
 
-# Post-merge Cleanup v1.7.0
+# Post-merge Cleanup v1.8.0
 
 After a PR merges, the same three things are left behind: its worktree, its
 local branch, and its remote branch. This skill removes them, in that order,
@@ -199,6 +199,33 @@ Run it with the safety checks, before anything is removed: the ignored
   `app_feature_x` on `127.0.0.1` (`DB_DATABASE` in `.env`) is not dropped."
   The user drops it with their own tools.
 
+### Plans that name the worktree
+
+A plan written with the `plans-and-roadmaps` skill records its worktree
+in a `> **Worktree:**` line, such as
+`> **Worktree:** built-in worktree-<n> from origin/main at <wt>; carry: leave. …`.
+Once the worktree is gone, that line names a path that no longer exists,
+and step 6 of Execute notes the removal on it. This check only finds the
+plans; it never stops the run.
+
+- **Where:** every `.md` file under `<main>/.claude/plans/`, at any
+  depth, state directories included, and through links (`grep -R`
+  follows them; `-r` does not). Only these; never plans in `<wt>`, which
+  go with it.
+- **Match:** a line that starts with `> **Worktree:**` and names `<wt>`,
+  the absolute path, followed by `;`, a space or the end of the line, so
+  `<wt>-old` does not match. Do this for the worktree of every branch in
+  the run.
+
+      grep -RlF --include='*.md' "<wt>" <main>/.claude/plans/ |
+        xargs -r grep -lE '^> \*\*Worktree:\*\*'
+
+  Then read each line found to confirm the path matches as above.
+- **Already noted:** skip a line that already holds `Worktree removed`.
+- **Tracked plans:** skip a plan that git tracks
+  (`git -C <main> ls-files --error-unmatch <file>` succeeds), so the
+  cleanup never dirties the main checkout. List it as not noted.
+
 ## Summary and one confirmation
 
 Ask with AskUserQuestion, unless the run has `--yes` or `--dry-run` (see
@@ -215,6 +242,8 @@ shows:
 - **Ignored files** that will be deleted with the worktree, or "none";
 - **Databases** the worktree uses of its own, which stay behind (see
   Worktree databases), or "none";
+- **Plans** whose `> **Worktree:**` line step 6 will note (see Plans
+  that name the worktree), and tracked ones it will skip, or "none";
 - **Base update:** what step 5 will do to `<base>` (see Update the base):
   pull in `<main>`, fast-forward the local branch, or "skipped" with the
   reason;
@@ -379,6 +408,18 @@ and 5 run once, at the end.
 
    A failure here does not undo steps 0 to 4; report it as Update the base
    says.
+6. **Note the removal in plans,** for each plan found by Plans that name
+   the worktree, and only for a worktree that step 1 removed or pruned.
+   Append one sentence to the end of its `> **Worktree:**` line, with the
+   time from `date '+%Y-%m-%d %H:%M'`:
+   - **Merged PR:** ` Worktree removed <time> after PR #<n> merged.`
+   - **Closed PR:** ` Worktree removed <time> after PR #<n> closed.`
+   - **Sub-branch:** ` Worktree removed <time> after merging into <t>.`
+
+   Change nothing else in the plan, and keep the line unwrapped. Edit with
+   the Edit tool, which writes through a link to its target; never
+   `sed -i`, which replaces a link with a copy. A failed edit does not
+   undo steps 0 to 5; report it with the line to add by hand.
 
 ## Report
 
@@ -397,6 +438,10 @@ worktree, since no prompt showed them first.
 
 List the databases from Worktree databases again as left in place; the
 undo steps do not touch them.
+
+**Plans:** list each plan noted in step 6, by path, and each tracked plan
+skipped. Restoring the worktree does not remove the note; delete the
+sentence by hand if needed.
 
 **Base:** `<base>` moved from `<old>` to `<new>`, or "already up to date",
 or "skipped" with the reason. The undo, offered but never run:
@@ -418,6 +463,8 @@ or "skipped" with the reason. The undo, offered but never run:
 - **Clean up after a closed, unmerged PR** unless the user typed
   `--closed`.
 - **Clean up a branch with an open PR,** even with `--closed`.
+- **Edit a plan** beyond the one sentence in step 6, or edit a tracked
+  plan or one outside `<main>/.claude/plans/`.
 - **Merge, rebase or reset the base branch,** or update any branch but
   the run's PR's `baseRefName`.
 - **Remember the confirmation, `--yes`, `--closed` or `--no-pull`,** for a
