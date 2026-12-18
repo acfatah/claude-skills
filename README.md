@@ -147,6 +147,7 @@ bunx skills update -g
 CLAUDE.md            rules for Claude when working in this repo
 claude/
 ├── CLAUDE.md        global Claude Code instructions (see below)
+├── keybindings.json custom keyboard shortcuts (see below)
 └── statusline.sh    status line script (see below)
 workflows/
 └── <name>/
@@ -293,6 +294,30 @@ first.
 - **Gotcha:** the background-fork check uses `tac`, and the parent
   process check reads `/proc`; macOS has neither.
 
+## Keybindings
+
+[`claude/keybindings.json`](claude/keybindings.json) adds custom keyboard
+shortcuts to Claude Code. It binds Shift+PgUp and Shift+PgDn to scroll the
+conversation one line at a time, as the mouse wheel does. These keys have
+no default binding, so nothing is overridden.
+
+Link it into `~/.claude/` the same way as `CLAUDE.md`:
+
+```bash
+ln -sfn "$PWD/claude/keybindings.json" ~/.claude/keybindings.json
+```
+
+This replaces any existing `~/.claude/keybindings.json`, so back that up
+first. Restart Claude Code to load it.
+
+- **Gotcha:** the bindings work only in the fullscreen layout, set with
+  the `tui` setting under Recommended settings. In the default
+  layout the terminal does the scrolling, and the `Scroll` context never
+  applies.
+- **Gotcha:** some terminals use Shift+PgUp and Shift+PgDn to scroll
+  their own history and never pass them on. If the keys do nothing,
+  remove that shortcut from the terminal's settings.
+
 ## Recommended settings
 
 Apply these by hand in `~/.claude/settings.json`. Add each key inside the
@@ -305,7 +330,8 @@ existing top-level object; do not paste a second `{}` block.
     "type": "command",
     "command": "~/.claude/statusline.sh"
   },
-  "timeFormat": "%Y-%m-%d %H:%M %Z"
+  "timeFormat": "%Y-%m-%d %H:%M %Z",
+  "tui": "fullscreen"
 }
 ```
 
@@ -318,6 +344,8 @@ existing top-level object; do not paste a second `{}` block.
   "done" in the turn duration line, such as
   `done 2026-10-21 14:16 +08`. Needs Claude Code v2.1.257 or later;
   `/config` offers only the presets.
+- **`tui`:** `fullscreen` makes Claude Code draw and scroll the
+  conversation itself, which the [keybindings](#keybindings) above need.
 - **`worktree.baseRef`** (optional, not in the block above): `fresh`
   (the default) or `head`, the base of Claude Code's built-in
   `EnterWorktree name=`. `plans-and-roadmaps` reads it to order its
