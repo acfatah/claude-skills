@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.24.0
+# Plans and Roadmaps v1.25.0
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -459,7 +459,11 @@ the round trip in Main-checkout writes.
   finish (see the `auto-pr` skill).
 - **Removal:** a worktree entered with `path=` is never removed by
   `ExitWorktree` or the exit prompt. After the merge, `post-merge-cleanup`
-  removes it, built-in or not.
+  removes it, built-in or not. It then notes the removal at the end of
+  the `> **Worktree:**` line of each untracked plan in the main checkout
+  that names it, as `Worktree removed <time> after PR #<n> merged.`
+  A plan whose line says so has no worktree to enter; never recreate it
+  from that line.
 
 ## Background forks
 

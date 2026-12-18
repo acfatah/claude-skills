@@ -57,6 +57,12 @@ a PR closed without merging.
   the main checkout it runs `git pull --ff-only`; where it is checked out
   nowhere, `git fetch origin <base>:<base>`. It never merges, rebases or
   resets. `--no-pull` skips it.
+- **Notes the removal in plans.** Each untracked plan under the main
+  checkout's `.claude/plans/` whose `> Worktree:` line names the removed
+  worktree gets one sentence at the end of that line, such as
+  `Worktree removed 2026-12-18 14:02 after PR #42 merged.` A finished
+  plan then no longer points at a path that is gone. The summary lists
+  these plans before you confirm.
 - **Reports how to undo** each part, with the real SHA.
 
 ## What it is not
@@ -143,6 +149,9 @@ Gotchas:
 - **Ignored files are deleted.** `git worktree remove` deletes ignored
   files such as `drafts/`, `.env` or `.claude/plans/` without a word. The
   summary lists them before you confirm.
+- **Tracked plans are not noted.** A plan that git tracks keeps its
+  `> Worktree:` line as it is, so the cleanup never leaves the main
+  checkout with changes. The report lists it.
 - **Databases stay behind.** A database the worktree created outside its
   folder survives the cleanup. The summary names it only when the
   worktree's `.env` (or `.env.*`) sets different `DB_*` or

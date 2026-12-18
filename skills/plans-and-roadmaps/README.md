@@ -266,6 +266,8 @@ Gotchas:
 - **Leaving and removing the worktree is yours.** Claude stays in it,
   apart from the round trip for plan files, and never removes it unless
   asked; after the merge, use
-  [`post-merge-cleanup`](../post-merge-cleanup).
+  [`post-merge-cleanup`](../post-merge-cleanup). It also notes the
+  removal on the `> Worktree:` line of each untracked plan that names the
+  worktree, so a finished plan does not point at a path that is gone.
 
 The full rules are in [`SKILL.md`](SKILL.md).
