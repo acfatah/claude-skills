@@ -4,7 +4,7 @@ description: Issue tracking in a local SQLite database through a bundled Bun CLI
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/issues.js *)
 ---
 
-# Issue Tracker v2.3.1
+# Issue Tracker v2.3.2
 
 Track issues while you work: every issue starts in a local database, and
 moves to GitHub only when it must be shared. Capture fast, triage later, and
@@ -21,7 +21,10 @@ keep the user in control: you propose, the user decides.
 | Triage    | Reviewing new issues and deciding their type, priority, next step. |
 | Project   | A GitHub tracking space that holds issues from many repos and adds fields like Status. Viewed as a board, table, or roadmap. |
 | Board     | A kanban view of a Project, with one column per Status. A view only; it holds no data of its own. |
+| Table     | A spreadsheet view of a Project, with one row per issue and one column per field. A view only. |
+| Roadmap   | A timeline view of a Project, laid out by its date fields. A view only; not a `plans-and-roadmaps` roadmap. |
 | Checklist | `- [ ]` items in an issue body, used for acceptance criteria and small steps. Plain text, not linked issues. |
+| To-do     | An item on Claude Code's own list for the current session. Not tracked; see [Issue or to-do](#issue-or-to-do). |
 | Priority  | How urgent an issue is: `low`, `medium`, or `high`.              |
 
 ## Requirements
