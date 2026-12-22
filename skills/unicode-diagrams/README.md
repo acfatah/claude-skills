@@ -84,7 +84,9 @@ uses Mermaid, not this skill, unless you ask for a text diagram.
 bunx skills add acfatah/claude-skills -s unicode-diagrams -a claude-code -g -y
 ```
 
-For local development, link the folder instead:
+To use the skill from a clone of this repository, so your edits and
+`git pull` take effect without reinstalling, link the folder instead. Run
+this from the repository root:
 
 ```bash
 ln -sfn "$PWD/skills/unicode-diagrams" ~/.claude/skills/unicode-diagrams
