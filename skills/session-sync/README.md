@@ -61,6 +61,8 @@ a break gets only a recap, checked against the repo.
   sync.
 - **Plan bookkeeping** (stamps, phases, moving a plan) → use
   `plans-and-roadmaps`.
+- **Passing a side task, or work in another directory, to a new session**
+  → type [`/handoff`](../handoff).
 - **Cleaning up worktrees and branches after the merge** → use
   [`post-merge-cleanup`](../post-merge-cleanup).
 
