@@ -141,10 +141,16 @@ Update installed skills:
 bunx skills update -g
 ```
 
+To set up a whole machine from a clone instead, with `CLAUDE.md`, the
+status line, keybindings, settings and the mod linked too, start `claude`
+in the clone and say "set up this machine". Claude follows
+[`SETUP.md`](SETUP.md).
+
 ## Layout
 
 ```
 CLAUDE.md            rules for Claude when working in this repo
+SETUP.md             runbook Claude follows to set up a new machine
 claude/
 ├── CLAUDE.md        global Claude Code instructions (see below)
 ├── keybindings.json custom keyboard shortcuts (see below)
