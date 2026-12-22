@@ -1,11 +1,11 @@
 ---
 name: about-me
-description: Interview the user and write or update the "About me" section of their global CLAUDE.md - role, skills grouped by recency, stack, environment, working preferences and learning goals - or a project's Quality bar with /about-me project. A second run summarizes the section, then updates, adds or only shows it. Load only when the user types /about-me or asks to write or update their "about me" or their profile in CLAUDE.md.
+description: Interview the user and write or update the "About me" section of their global CLAUDE.md - role, skills grouped by recency, stack, environment, working preferences and learning goals - or a project's Quality bar with /about-me project. A second run summarizes the section, then updates, adds or only shows it. Runs only when the user types /about-me.
 argument-hint: [project]
 disable-model-invocation: true
 ---
 
-# About Me v1.0.0
+# About Me v1.0.1
 
 Interview the user and write the section of `CLAUDE.md` that describes them.
 Arguments: "$ARGUMENTS"
@@ -54,7 +54,7 @@ Arguments: "$ARGUMENTS"
 
 - **Detect before asking.** Propose what the machine shows, for the user to
   confirm or correct:
-  - **OS and WSL:** `uname -sr`; a kernel name with `microsoft` means WSL.
+  - **OS and WSL:** `uname -sr`; a kernel release with `microsoft` means WSL.
   - **Shell:** `$SHELL`.
   - **Editor:** `$VISUAL`, then `$EDITOR`.
   - **Package managers:** which of `bun`, `pnpm`, `npm`, `yarn`, `uv`,
@@ -85,7 +85,9 @@ Arguments: "$ARGUMENTS"
 
 ## Section written
 
-Wrap at 80 columns, with continuation lines indented to the item's text.
+Match the file's wrapping: in a hard-wrapped file, wrap at 80 columns with
+continuation lines indented to the item's text; otherwise write each item
+on one line.
 Fill from the interview, and leave out a field the user skipped.
 
 ```markdown
