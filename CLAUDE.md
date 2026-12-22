@@ -3,6 +3,11 @@
 Rules for this repo only. My global instructions are in
 `claude/CLAUDE.md`, linked into `~/.claude/`.
 
+## Machine setup
+
+When asked to set up this machine, or to relink skills after a pull,
+follow `SETUP.md`.
+
 ## New or changed skill
 
 - **Folder:** `skills/<name>/` with `SKILL.md` and `README.md`; the
