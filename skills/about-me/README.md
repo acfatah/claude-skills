@@ -56,6 +56,12 @@ Or directly for a specific agent, globally:
 bunx skills add acfatah/claude-skills -s about-me -a claude-code -g -y
 ```
 
+For local development, link the folder instead:
+
+```bash
+ln -sfn "$PWD/skills/about-me" ~/.claude/skills/about-me
+```
+
 ## Usage
 
 ### How it loads

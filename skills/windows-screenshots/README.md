@@ -51,6 +51,12 @@ Or directly for a specific agent, globally:
 bunx skills add acfatah/claude-skills -s windows-screenshots -a claude-code -g -y
 ```
 
+For local development, link the folder instead:
+
+```bash
+ln -sfn "$PWD/skills/windows-screenshots" ~/.claude/skills/windows-screenshots
+```
+
 ## Configuration
 
 The skill requires the `SCREENSHOTS` environment variable to point at your
