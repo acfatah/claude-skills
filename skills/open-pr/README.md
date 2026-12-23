@@ -114,8 +114,8 @@ It also needs [`plans-and-roadmaps`](../plans-and-roadmaps),
 
 - **By name only.** Model invocation is disabled, so Claude never loads it
   from a description match. Type `/open-pr`.
-- **Arguments:** an optional topic, which names the worktree, the branch
-  and the PR summary file; `--base <branch>` for a base other than the
+- **Arguments:** an optional topic, which names the worktree and the
+  branch; `--base <branch>` for a base other than the
   default branch; `--ready` for a ready PR.
 - **What Claude asks back:** usually nothing. In carry mode, it asks when
   HEAD has commits the base lacks, or when the diff looks like several

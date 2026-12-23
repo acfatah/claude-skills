@@ -3,7 +3,7 @@ name: auto-pr
 description: "Opt-in Auto-PR run mode: commit each change as Auto-commit does, then push the branch to its upstream and open or update a draft PR after a clean finish. Also covers a one-off request to push and open a PR for finished work. Load when the user picks Auto-PR in the auto-commit run-mode question, when a plan's run-mode line says Auto-PR, or when the user says \"auto-PR\", \"open a PR when done\", \"open a PR\", \"create a PR\", or \"push and open a PR\". Depends on the auto-commit skill for the commit loop."
 ---
 
-# Auto-PR v1.8.1
+# Auto-PR v1.9.0
 
 ## What it adds to Auto-commit
 
@@ -98,17 +98,17 @@ Keep any upstream wording in both labels.
 
 In a plan, write the choice under the title, below any stop line, with a
 lone `>` line between them (see `plans-and-roadmaps`, Header lines). It
-records three things, in this order: the upstream from `@{u}`, the PR
-base, and the summary file.
+records two things, in this order: the upstream from `@{u}` and the PR
+base.
 
-    > **Run mode:** Auto-PR (upstream: origin/<branch>; base: <base>; summary: drafts/PR_SUMMARY-<task>.md). Commit each phase, then push and open or update a draft PR after a clean finish; stop on any gap. See the auto-pr skill.
+    > **Run mode:** Auto-PR (upstream: origin/<branch>; base: <base>). Commit each phase, then push and open or update a draft PR after a clean finish; stop on any gap. See the auto-pr skill.
 
 On the no-upstream path, the upstream adds a `to create` marker:
 
-    > **Run mode:** Auto-PR (upstream: origin/<branch>, to create; base: <base>; summary: drafts/PR_SUMMARY-<task>.md). Commit each phase, then push and open or update a draft PR after a clean finish; stop on any gap. See the auto-pr skill.
+    > **Run mode:** Auto-PR (upstream: origin/<branch>, to create; base: <base>). Commit each phase, then push and open or update a draft PR after a clean finish; stop on any gap. See the auto-pr skill.
 
-For a ready PR, the line also records the answer, after the summary, e.g.
-`(upstream: origin/<branch>; base: main; summary: drafts/PR_SUMMARY-<task>.md; ready PR #n: replace)`
+For a ready PR, the line also records the answer, after the base, e.g.
+`(upstream: origin/<branch>; base: main; ready PR #n: replace)`
 or `(…; ready PR #n: keep)`.
 
 - **The upstream is recorded** so a fresh session can check the branch
@@ -116,10 +116,12 @@ or `(…; ready PR #n: keep)`.
 - **`base`** is the repo's default branch, unless the user or the plan
   names another. Claude never guesses a stacked base. It must pass the
   base check in Preconditions.
-- **`summary`** names the PR summary file, so a fresh session updates the
-  same one. `<task>` is the plan's topic: the name of its
-  `.claude/plans/<topic>.md` link. A roadmap uses its `<topic>`, as in
-  Roadmaps. Without a plan, Claude picks a snake_case topic.
+- **`<task>`** names the draft file, `drafts/PR_SUMMARY-<task>.md`, in the
+  cases that use one (see The PR text). It is the plan's topic: the name
+  of its `.claude/plans/<topic>.md` link. A roadmap uses its `<topic>`.
+  Without a plan, Claude picks a snake_case topic. It is not recorded,
+  but an older line may still hold `summary: <file>`; that file is then
+  the draft file.
 - **The ready-PR answer is recorded** so the finish does not ask again.
   It holds only for that PR while it is still ready; if the PR's state
   changed (now a draft, closed, or a different PR), step 3 of Finishing a
@@ -130,9 +132,9 @@ or `(…; ready PR #n: keep)`.
   then see an ordinary upstream.
 - **Without a plan,** the choice lasts for this session only, as in
   Auto-commit. When the user picks Auto-PR, state in chat the upstream
-  (existing, or to create), the base and the summary file, on every path.
-  That statement is the record for the re-check and for step 4. State a
-  ready-PR answer in chat the same way.
+  (existing, or to create) and the base, on every path. That statement is
+  the record for the re-check. State a ready-PR answer in chat the same
+  way.
 - **Never save it to memory, never infer it.** Choosing Auto-PR is the
   explicit request to push and open the PR; nothing else is.
 
@@ -151,8 +153,9 @@ Everything Auto-commit authorizes, plus, once per clean finish:
   it.
 - **Push to a ready PR, and keep or replace its title and body,** only
   with the user's answer: at the run-mode question or at the finish.
-- **Write or update the recorded summary file,** per the `pr-summary`
-  skill.
+- **Write the PR text,** per the `pr-summary` skill, to a temporary file or
+  the draft file, and **delete that draft file** once GitHub holds its
+  text (see The PR text).
 
 ## What it never authorizes
 
@@ -193,47 +196,37 @@ A rejected push is an unsafe gap: stop and report it.
    Drop rows with `isCrossRepository` true: those are fork PRs whose
    branch has the same name.
    - **None:** continue; step 6 creates the PR.
-   - **One draft, PR unchanged:** continue; step 6 updates it.
-   - **One draft, PR edited:** ask the question below, in its draft
-     variant.
+   - **One draft:** continue; step 6 replaces its title and body, edits
+     made on GitHub included.
    - **One ready for review:** use the run-mode line's answer if it
      recorded this PR as ready (see Recording the choice); otherwise ask.
    - **Several, or a `gh` error:** unsafe gap; stop with nothing pushed.
 
    **Base mismatch:** if the open PR's `baseRefName` differs from the
    recorded base, never change it; go on, and note it in the report.
-4. **Write the PR summary.** Load the `pr-summary` skill and write or
-   update the recorded summary file with it; never pick a new name. It
-   holds an H1 title and a description covering every commit of the
-   branch, ending with the PR attribution line. On **Push, keep title and
-   body**, still write the file, but do not send it in step 6.
+4. **Write the PR text.** Load the `pr-summary` skill and write the text
+   with it, to the file `<text>` that The PR text picks. It holds an H1
+   title and a description covering every commit of the branch, ending
+   with the PR attribution line. On **Push, keep title and body**, write
+   nothing.
 5. **Push** `HEAD` to the upstream, unless the answer was **Don't push**.
    On a `to create` line, run `git push -u origin HEAD:<branch>`, then
    drop the marker.
 6. **Open or update:**
    - **No PR:**
-     `gh pr create --draft --base <base> --title "<title>" --body-file drafts/PR_SUMMARY-<task>.md`.
+     `gh pr create --draft --base <base> --title "<title>" --body-file <text>`.
    - **Title and body to replace:**
-     `gh pr edit <n> --title "<title>" --body-file drafts/PR_SUMMARY-<task>.md`.
+     `gh pr edit <n> --title "<title>" --body-file <text>`.
    - **Push, keep title and body:** leave the PR as it is.
 
    A failure here is an unsafe gap, since the push already happened:
    stop and report **Pushed, no PR** or **Pushed, PR not updated**, with
    the `gh` error. Never retry `gh pr create` without `--draft`.
+7. **Settle the draft file,** as The PR text says.
 
-**PR unchanged** means the summary file, as it was before step 4
-rewrote it, matches the PR on both counts: its H1 text equals the PR's
-title, and its content equals the PR's body. Compare after normalizing
-CRLF to LF and stripping trailing whitespace. A missing file counts as
-edited: there is nothing to compare against.
-
-**The question.** Ask it before the push, because the push alone notifies
-a ready PR's reviewers:
-
-- **Ready PR:** "PR #n is ready for review. Pushing will notify its
-  reviewers. What should I do?"
-- **Draft PR, edited:** "PR #n's title or body was edited on GitHub
-  since the last summary. What should I do?"
+**The question,** only for a ready PR. Ask it before the push, because
+the push alone notifies the PR's reviewers: "PR #n is ready for review.
+Pushing will notify its reviewers. What should I do?"
 
 Options, in this order:
 
@@ -244,9 +237,35 @@ Options, in this order:
 - **Don't push** (default, also when the question is dismissed): push
   nothing; the commits stay local.
 
-At most one question at the finish, and only for a ready PR or an edited
-title or body. The draft PR is the safety valve only while the PR is a draft:
-nothing is merged or sent for review until the user does it.
+At most one question at the finish, and only for a ready PR. The draft PR
+is the safety valve only while the PR is a draft: nothing is merged or
+sent for review until the user does it.
+
+### The PR text
+
+GitHub holds the text of an open PR, so a run leaves no copy in `drafts/`.
+The draft file, `drafts/PR_SUMMARY-<task>.md`, is only for text that is
+not on GitHub.
+
+- **No draft file for this branch's work** (the usual case): write
+  `<text>` to a temporary file outside the repo, in the harness
+  scratchpad or a `mktemp -d` directory. When the PR is already open,
+  start from the title and body that step 3 fetched, and update them.
+- **A draft file exists,** from an earlier suggestion, a failed run or an
+  older version of this skill: update it in place and send it as
+  `<text>`. It may hold the user's own edits.
+- **After step 6 succeeds,** if a draft file was sent, compare it with
+  `gh pr view <n> --json title,body`: its H1 text must equal the title,
+  and its content the body, after normalizing CRLF to LF and stripping
+  trailing whitespace.
+  - **Same:** delete that one file. Never delete a file git tracks.
+  - **Different:** keep it, and say so in the report.
+- **When the text does not reach GitHub,** because the push or `gh`
+  failed or the answer was **Don't push**: save `<text>` as the draft
+  file, git-ignoring `drafts/` first as the `pr-summary` skill says, and
+  give its path in the report.
+- **On Push, keep title and body:** leave an existing draft file alone.
+- **Other tasks' draft files** are never touched.
 
 ## Opening a PR on request
 
@@ -264,13 +283,13 @@ nothing is merged or sent for review until the user does it.
   to go on with the committed work only. To commit them in a worktree
   first, suggest the user type `/open-pr` (the `open-pr` skill).
 - **Base:** the default branch, unless the user names another.
-- **Summary file:** reuse an existing `drafts/PR_SUMMARY-<task>.md` for
-  this branch's work, else pick a snake_case topic, as Recording the
-  choice says.
-- **Steps:** follow Finishing a run, steps 3 to 6, with the request in
-  place of the recorded run-mode line: find the PR, write the summary with
-  `pr-summary`, push (`-u` on the no-upstream path), then create or edit.
-  The ready-PR and edited-draft question applies unchanged.
+- **PR text:** as The PR text says, so an existing
+  `drafts/PR_SUMMARY-<task>.md` for this branch's work is sent, then
+  deleted.
+- **Steps:** follow Finishing a run, steps 3 to 7, with the request in
+  place of the recorded run-mode line: find the PR, write the text with
+  `pr-summary`, push (`-u` on the no-upstream path), create or edit, then
+  settle the draft file. The ready-PR question applies unchanged.
 - **Draft or ready:** `--draft`, unless the request explicitly asks for a
   ready PR ("open a ready PR", "not a draft"). Never run `gh pr ready` on
   an existing PR.
@@ -287,6 +306,9 @@ Report everything Auto-commit reports, plus:
   created the upstream.
 - **Base mismatch,** when the open PR's base differs from the recorded
   base: both names. The base was left as it is.
+- **Draft file,** only when there is one: deleted, kept because it differs
+  from GitHub, or saved because the text did not reach GitHub, with its
+  path.
 - **Nothing pushed (user chose),** when the answer was **Don't push**.
 - **Pushed, no PR** or **Pushed, PR not updated,** when step 6 failed
   after the push, with the `gh` error.
@@ -303,8 +325,7 @@ Report everything Auto-commit reports, plus:
 
 - **One PR per roadmap.** The roadmap keeps one topic branch for all
   phases. The first phase that finishes cleanly pushes and opens the
-  draft PR. Later phases push and update `PR_SUMMARY-<roadmap>.md` and
-  the PR's title and body.
+  draft PR. Later phases push and update the PR's title and body.
 - **Exception:** a roadmap that says its phases merge on their own may use
   one branch and one PR per phase.
 - **Each session still stops.** Finishing phase N under Auto-PR: commit,

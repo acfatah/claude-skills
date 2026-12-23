@@ -4,7 +4,7 @@ description: "Release one package in another repo through a release PR: propose 
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/release.ts *)
 ---
 
-# Release v1.0.0
+# Release v1.0.1
 
 Releases one package per run, in a repo other than a skills repo, through
 a release PR. Every repo takes the same path, whether or not its default
@@ -148,7 +148,7 @@ For `no-version`, or the `scheme-unset` warning.
    `chore(release): v<v>`, per the `commit-messages` skill (a repo
    convention wins). The body lists the level and its reasons.
 8. **Open the draft PR** per the `auto-pr` skill's "Opening a PR on
-   request": summary `drafts/PR_SUMMARY-release_v<v>.md` via `pr-summary`,
+   request", with the task name `release_v<v>`: PR text via `pr-summary`,
    `git push -u origin release/v<v>`, then `gh pr create --draft --base
    <default>`.
 9. **Switch back:** `git switch <default>`. Tell the user to merge the PR,
