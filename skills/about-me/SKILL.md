@@ -5,7 +5,7 @@ argument-hint: [project]
 disable-model-invocation: true
 ---
 
-# About Me v1.2.0
+# About Me v1.3.0
 
 Interview the user and write the section of `CLAUDE.md` that describes them.
 Arguments: "$ARGUMENTS"
@@ -128,6 +128,9 @@ Fill from the interview, and leave out a field the user skipped.
 - **Use daily:** … Skip the basics.
 - **Used before, may be rusty:** … Give a short refresher.
 - **New to me:** … Explain the reasoning and risks.
+- **Not listed here:** Treat it as new to me. Finish the task, then briefly
+  explain the key choices, compared with what I use daily. Flag risky or
+  unidiomatic choices, since I may miss them in review.
 - **Stay current:** Point out when my approach is outdated or a newer API
   exists, even in areas I use daily.
 - **Default stack:** … A project's own config wins.
@@ -136,8 +139,12 @@ Fill from the interview, and leave out a field the user skipped.
 - **Learning:** …
 ```
 
-- **Stay current** is written without asking, unless it is in `skipped`;
-  it costs one line and covers tools that change under a "use daily" skill.
+- **Two fields are written without asking,** unless they are in `skipped`.
+  The user sees them in the draft and can decline them there:
+  - **Not listed here** covers a project whose language or framework is in
+    none of the skill lists. Without a "Use daily" field, leave out
+    "compared with what I use daily".
+  - **Stay current** covers tools that change under a "use daily" skill.
 
 ### The comment
 

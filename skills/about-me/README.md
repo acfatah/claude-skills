@@ -18,6 +18,10 @@ project's `## Quality bar` instead.
   changes a memory file.
 - **Skills by recency.** "Use daily", "Used before, may be rusty" and "New
   to me" tell Claude what to skip, what to refresh and what to explain.
+- **A fallback for unfamiliar projects.** A "Not listed here" line tells
+  Claude to treat any tool you did not list as new to you: finish the task,
+  explain the key choices, and flag what you may miss in review. It is
+  written by default, and you can decline or remove it.
 - **An updater.** On a second run it summarizes each field, flags missing
   fields and a section you last confirmed over 90 days ago, then asks what
   to update, add or remove, and whether the rest is still accurate.
