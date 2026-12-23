@@ -20,22 +20,24 @@ upstream and opens or updates a draft PR once the run finishes cleanly.
 - **Offered on a protected branch too.** The run never commits there: it
   lands on a worktree branch or on auto-commit's `<type>/<topic>`
   branch-off, and the label says `branches off <b>`.
-- **Records the upstream, base and summary file** in the plan's
-  `> Run mode:` line, so a fresh session checks the same branch, targets
-  the same base and updates the same `drafts/PR_SUMMARY-<task>.md`.
-  Without a plan, Claude states all three in chat when you pick Auto-PR.
+- **Records the upstream and base** in the plan's `> Run mode:` line, so a
+  fresh session checks the same branch and targets the same base. Without
+  a plan, Claude states both in chat when you pick Auto-PR.
 - **Pushes once, at a clean finish,** `HEAD` to its recorded upstream.
 - **Draft PRs only.** Opens one with
   `gh pr create --draft --base <base>`, or updates the open PR's title and
-  body, from the recorded summary file. The base is the default branch
-  unless you or the plan name another. If the open PR is already ready
-  for review, it asks before pushing, since the push notifies reviewers.
+  body. The base is the default branch unless you or the plan name
+  another. If the open PR is already ready for review, it asks before
+  pushing, since the push notifies reviewers.
+- **Leaves no copy of the PR text.** The text goes to GitHub from a
+  temporary file. `drafts/PR_SUMMARY-<task>.md` is written only when the
+  text does not reach GitHub: a failed push or `gh` call, or "Don't push".
 - **One PR per roadmap.** Each phase pushes and updates the same PR,
   unless the roadmap says its phases merge on their own.
 - **One-off PR requests too.** "Open a PR for this branch", outside a run,
-  runs the same preconditions and finishing steps: summary file, push,
-  then a draft PR or an update to the open one. It authorizes that one
-  push and PR only.
+  runs the same preconditions and finishing steps: PR text, push, then a
+  draft PR or an update to the open one. It authorizes that one push and
+  PR only.
 
 ## What it is not
 
@@ -63,8 +65,7 @@ request" section instead: one push and one PR, and no commits.
 ## Install
 
 Install `auto-commit` and `pr-summary` too: Auto-PR builds on the
-`auto-commit` commit loop, and loads `pr-summary` to write the summary
-file.
+`auto-commit` commit loop, and loads `pr-summary` to write the PR text.
 
 ```bash
 bunx skills add acfatah/claude-skills -s auto-commit -a claude-code -g -y
@@ -97,16 +98,15 @@ It also needs the [GitHub CLI](https://cli.github.com), signed in with
   front is the request to push and open the PR. If a precondition fails,
   Claude says which one instead of offering the option. One question can
   come at the finish, before the push: when the open PR is ready for
-  review, or its title or body was edited on GitHub since the last
-  summary.
+  review.
 
 ### Example prompts
 
 - **Choose up front:** "Implement both phases, then push and open a PR."
   Claude runs as Auto-commit and opens a draft PR at a clean finish.
 - **Plan mode:** "Make this a three-phase plan." Pick Auto-PR in the
-  run-mode question; the plan records the upstream, base and summary file
-  in its run-mode line.
+  run-mode question; the plan records the upstream and base in its
+  run-mode line.
 - **Roadmap phase:** "/auto-pr implement phase 2 of
   .claude/plans/<topic>/roadmap.md." It commits the phase, writes the
   outcome, pushes, updates the roadmap's PR, and stops.
@@ -125,11 +125,11 @@ It also needs the [GitHub CLI](https://cli.github.com), signed in with
 1. **Prepare the branch.** Create a topic branch.
 2. **Plan the work.** In plan mode, ask for a two-phase change.
 3. **Choose the mode.** Before approval, pick Auto-PR. The plan gains
-   `> **Run mode:** Auto-PR (upstream: origin/<branch>, to create; base: main; summary: drafts/PR_SUMMARY-<task>.md) …`
+   `> **Run mode:** Auto-PR (upstream: origin/<branch>, to create; base: main) …`
    under its title.
 4. **Let it run.** Claude commits Phase 1 and Phase 2. At the clean
-   finish it re-checks the upstream, writes the recorded summary file
-   with `pr-summary`, pushes with `-u` to create `origin/<branch>`, drops
+   finish it re-checks the upstream, writes the PR text with
+   `pr-summary`, pushes with `-u` to create `origin/<branch>`, drops
    `, to create` from the run-mode line, and opens a draft PR against
    `main`.
 5. **Read the report.** It lists the commits, the PR URL, whether the PR
@@ -159,11 +159,15 @@ Gotchas:
   keep them, or don't push (the default). If the PR is already ready at
   the run-mode question, Claude offers two Auto-PR options instead, and
   the answer goes into the run-mode line.
-- **Replacing the body replaces the title too.** Both come from the
-  summary file, its H1 and its content; keeping leaves both.
-- **An edited draft asks too.** If the draft PR's title or body differs
-  from the last summary file, Claude asks before replacing them. A
-  missing summary file counts as edited.
+- **Replacing the body replaces the title too.** Both come from the same
+  text, its H1 and its content; keeping leaves both.
+- **Edits to a draft PR's title or body can be lost.** The next update
+  replaces both without asking. Leave a PR comment instead, or mark the PR
+  ready, which brings the question back.
+- **An existing draft file is sent, then deleted.** If
+  `drafts/PR_SUMMARY-<task>.md` exists for the work, Claude updates and
+  sends it, and deletes it only once GitHub shows the same text. A file
+  that differs, or that git tracks, stays.
 - **The base of an existing PR never changes.** If it differs from the
   recorded base, Claude leaves it and notes it in the report.
 - **Fork setups hide the option.** When the upstream's remote is a fork
