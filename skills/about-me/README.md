@@ -3,9 +3,9 @@
 An [agent skill](https://skills.sh) that interviews you and writes the
 `## About me` section of your global `CLAUDE.md`: your role, your skills
 grouped by recency, your default stack and environment, how you work, and
-what you want to learn. A second run summarizes the section, then updates
-it, adds to it, or only shows it. `/about-me project` writes a project's
-`## Quality bar` instead.
+what you want to learn. A second run summarizes the section, then updates,
+adds or removes fields, or only shows it. `/about-me project` writes a
+project's `## Quality bar` instead.
 
 ## What it is
 
@@ -14,9 +14,14 @@ it, adds to it, or only shows it. `/about-me project` writes a project's
   WSL, shell, editor and package managers, for you to confirm.
 - **Skills by recency.** "Use daily", "Used before, may be rusty" and "New
   to me" tell Claude what to skip, what to refresh and what to explain.
-- **An updater.** On a second run it summarizes each field, flags a
-  section older than 90 days and missing fields, then asks which fields to
-  update, then what to add. Answering no to both writes nothing.
+- **An updater.** On a second run it summarizes each field, flags missing
+  fields and a section you last confirmed over 90 days ago, then asks what
+  to update, add or remove, and whether the rest is still accurate.
+- **A memory for skips.** Fields you skip or remove are listed in the
+  section's comment, so later runs do not flag them as missing.
+- **An exposure check.** When your global `CLAUDE.md` is tracked in a repo
+  with a remote, it says who could read the section after a push, and
+  warns you when the repo is public, before you confirm.
 - **Careful writes.** It shows the draft, or a before and after of the
   changed lines, and writes only after you confirm. It edits the section in
   place, through a symlinked `CLAUDE.md` too.
@@ -71,22 +76,27 @@ ln -sfn "$PWD/skills/about-me" ~/.claude/skills/about-me
 - **By name only.** `/about-me`, or `/about-me project`. Model invocation
   is off, so a description match does not load it.
 - **What Claude asks back:** on a first run, the interview; on a later
-  run, which fields to update, then what to add. Before writing, it asks
-  you to confirm the draft. Outside a git repo, `/about-me project` stops.
+  run, what to update, add or remove, and whether the rest is still
+  accurate. Before writing a changed field, it asks you to confirm the
+  draft. Outside a git repo, `/about-me project` stops.
 
 ### Example prompts
 
 - **First run:** "/about-me"
 - **Update after a year:** "/about-me", then pick the stale "Use daily"
   field.
-- **Only look:** "/about-me", then answer "None" to update and no to add.
-- **Fill a gap:** "/about-me", then answer "None" to update and pick a
-  missing field to add.
+- **Only look:** "/about-me", then pick no fields and do not confirm the
+  rest; nothing is written.
+- **Still true:** "/about-me", then pick no fields and answer that it is
+  all still accurate; only the date changes.
+- **Fill a gap:** "/about-me", then pick a missing field to add.
+- **Drop a field:** "/about-me", then pick a field to remove.
 - **Project quality bar:** "/about-me project"
 
 Gotchas: the new section applies from the next session, and a
 `~/.claude/CLAUDE.md` linked into a repo shows the write as an uncommitted
-change; see [SKILL.md → Gotchas](SKILL.md#gotchas).
+change, which a push to a public repo publishes; see
+[SKILL.md → Gotchas](SKILL.md#gotchas).
 
 The full rules are in [`SKILL.md`](SKILL.md).
 
