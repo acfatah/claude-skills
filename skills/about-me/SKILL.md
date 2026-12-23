@@ -5,7 +5,7 @@ argument-hint: [project]
 disable-model-invocation: true
 ---
 
-# About Me v1.1.0
+# About Me v1.2.0
 
 Interview the user and write the section of `CLAUDE.md` that describes them.
 Arguments: "$ARGUMENTS"
@@ -72,8 +72,22 @@ Arguments: "$ARGUMENTS"
   - **Editor:** `$VISUAL`, then `$EDITOR`.
   - **Package managers:** which of `bun`, `pnpm`, `npm`, `yarn`, `uv`,
     `pip`, `cargo` and `go` are on `PATH` (`command -v`).
+- **Read auto-memory for proposals,** for the global file only. Use the
+  memory directory that this session's instructions name; if they name none,
+  or it has no `MEMORY.md`, skip this without comment.
+  - **Which files:** those whose frontmatter type is `user` or `feedback`.
+    `user` notes suggest role, skills and learning goals; `feedback` notes
+    suggest how I work. On a later run, use only what bears on the fields
+    being updated or added.
+  - **Propose, never assume:** offer each fact as that question's default
+    and name its file, such as "Memory (`user-role.md`) says frontend
+    developer. Correct?". Never write one the user did not confirm.
+  - **Conflicts:** when a note disagrees with the current section, show
+    both and ask which is right.
+  - **Read-only:** never edit or delete a memory file.
 - **Never read personal data** into the section: no git identity, email,
-  hostname, home path or employer.
+  hostname, home path or employer. This covers memory notes too; also drop
+  project and client names from them.
 - **Skip what the file already says.** If another section sets commit,
   review or reply-style rules, do not ask about them again.
 - **Rounds of up to 4 questions.** Use AskUserQuestion for fixed choices,
@@ -81,7 +95,8 @@ Arguments: "$ARGUMENTS"
   numbered list in the reply for longer choices, and for free text such as
   role, skill lists and learning goals.
 - **A default for every question,** or say why it has none. Role and skill
-  lists have no default: only the user knows them.
+  lists have no default unless memory suggests one: only the user knows
+  them.
 - **Fields,** asked in this order of value:
   1. **Role and experience:** job and years. Sets how deep explanations go.
   2. **Use daily / Used before, may be rusty / New to me:** skills by
@@ -214,5 +229,7 @@ The code we write ships to <where>:
   commit it unasked.
 - **The new section loads next session.** `CLAUDE.md` is read at startup,
   so the running session still follows the old text.
+- **Memory depends on the folder.** Auto-memory is stored per project, so a
+  run started elsewhere may find different notes, or none.
 - **Two About me headings** in one file: stop and ask which to keep,
   rather than edit either.

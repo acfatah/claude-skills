@@ -12,6 +12,10 @@ project's `## Quality bar` instead.
 - **An interview.** Rounds of up to 4 questions, each with a default or a
   reason it has none. It proposes what the machine shows, such as the OS,
   WSL, shell, editor and package managers, for you to confirm.
+- **Memory as a starting point.** For the global file, it reads the `user`
+  and `feedback` notes in the current project's auto-memory and offers them
+  as defaults, naming the file. It writes only what you confirm, and never
+  changes a memory file.
 - **Skills by recency.** "Use daily", "Used before, may be rusty" and "New
   to me" tell Claude what to skip, what to refresh and what to explain.
 - **An updater.** On a second run it summarizes each field, flags missing
@@ -93,7 +97,8 @@ ln -sfn "$PWD/skills/about-me" ~/.claude/skills/about-me
 - **Drop a field:** "/about-me", then pick a field to remove.
 - **Project quality bar:** "/about-me project"
 
-Gotchas: the new section applies from the next session, and a
+Gotchas: the new section applies from the next session, auto-memory
+depends on the folder you start in, and a
 `~/.claude/CLAUDE.md` linked into a repo shows the write as an uncommitted
 change, which a push to a public repo publishes; see
 [SKILL.md → Gotchas](SKILL.md#gotchas).
