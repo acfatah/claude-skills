@@ -229,7 +229,8 @@ hold even without it: write a comprehensive suggestion to
 `drafts/PR_SUMMARY-<task>.md`, and keep that file untracked.
 
 When asked to open a PR, load the `auto-pr` skill. To commit
-uncommitted work in a worktree and open a PR, I type `/open-pr`.
+uncommitted work in a worktree and open a PR, I type `/open-pr`. With a
+clean tree, it builds the work we agreed on in the conversation first.
 
 ## Auto-commit mode
 
