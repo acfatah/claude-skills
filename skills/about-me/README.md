@@ -1,27 +1,29 @@
 # about-me
 
 An [agent skill](https://skills.sh) that interviews you and writes the
-`## About me` section of your global `CLAUDE.md`: your role, your skills
-grouped by recency, your default stack and environment, how you work, and
-what you want to learn. A second run summarizes the section, then updates,
+`## About me` section of your global `CLAUDE.md`, in at most 10 lines: your
+role, your skills grouped by recency, how to treat unfamiliar tools, and
+your default stack. A second run summarizes the section, then updates,
 adds or removes fields, or only shows it. `/about-me project` writes a
 project's `## Quality bar` instead.
 
 ## What it is
 
 - **An interview.** Rounds of up to 4 questions, each with a default or a
-  reason it has none. It proposes what the machine shows, such as the OS,
-  WSL, shell, editor and package managers, for you to confirm.
+  reason it has none. It proposes what the machine shows, which is the
+  installed package managers, for you to confirm.
+- **A short section.** It loads in every session, so a line stays only if
+  Claude would act differently without it. Related tools are grouped to fit.
 - **Memory as a starting point.** For the global file, it reads the `user`
   and `feedback` notes in the current project's auto-memory and offers them
   as defaults, naming the file. It writes only what you confirm, and never
   changes a memory file.
-- **Skills by recency.** "Use daily", "Used before, may be rusty" and "New
-  to me" tell Claude what to skip, what to refresh and what to explain.
-- **A fallback for unfamiliar projects.** A "Not listed here" line tells
-  Claude to treat any tool you did not list as new to you: finish the task,
-  explain the key choices, and flag what you may miss in review. It is
-  written by default, and you can decline or remove it.
+- **Skills by recency.** "Use daily" and "Used before, may be rusty" tell
+  Claude what to skip and what to refresh.
+- **A fallback for unfamiliar tools.** An "Anything else" line tells Claude
+  to treat any tool you did not list as new to you: explain the key choices
+  briefly, and flag risks you may miss in review. You can name areas to go
+  deeper on. It is written by default, and you can decline or remove it.
 - **An updater.** On a second run it summarizes each field, flags missing
   fields and a section you last confirmed over 90 days ago, then asks what
   to update, add or remove, and whether the rest is still accurate.
@@ -41,8 +43,8 @@ project's `## Quality bar` instead.
 - **Not coaching rules.** It describes you; it does not tell Claude how to
   teach or challenge you.
 - **Not a biography.** It leaves out company names, job history,
-  personality instructions and project details, and says why when you give
-  them.
+  personality instructions, your editor, OS and shell, and project details,
+  and says why when you give them.
 - **Not a style guide.** It skips what your file already says, such as
   commit or reply-style rules.
 
@@ -98,6 +100,8 @@ ln -sfn "$PWD/skills/about-me" ~/.claude/skills/about-me
 - **Still true:** "/about-me", then pick no fields and answer that it is
   all still accurate; only the date changes.
 - **Fill a gap:** "/about-me", then pick a missing field to add.
+- **Shorten an older section:** "/about-me", then accept the proposed merges
+  of fields that v2.0.0 retired.
 - **Drop a field:** "/about-me", then pick a field to remove.
 - **Project quality bar:** "/about-me project"
 
