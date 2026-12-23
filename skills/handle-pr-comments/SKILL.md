@@ -4,7 +4,7 @@ description: "Handle the review comments on a GitHub pull request, via `gh`: fet
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/fetch-threads.ts *)
 ---
 
-# Handle PR Comments v1.0.1
+# Handle PR Comments v1.0.2
 
 After a PR is opened, its review comments arrive from `/code-review
 --comment`, from bots, and from people. This skill works through them in
@@ -158,9 +158,10 @@ summary:
 
 ## Scope change
 
-When the fixes change what the PR does, not only how, load the
-`pr-summary` skill and update the PR's summary file. Under Auto-PR, its
-finish step does this already.
+When the fixes change what the PR does, not only how, the PR's title and
+body need an update. Under Auto-PR, its finish step does this already.
+Otherwise, load the `pr-summary` skill, start from the PR's current title
+and body, and write the new text as a suggestion in its draft file.
 
 ## Draft replies
 
