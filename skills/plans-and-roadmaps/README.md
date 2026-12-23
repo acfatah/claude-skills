@@ -219,7 +219,8 @@ Gotchas:
   Say "pause it" so it is copied into `paused/`, or raise
   `cleanupPeriodDays`.
 - **A handoff brief lives in `.claude/handoffs/`,** not `.claude/plans/`,
-  so a fresh session never mistakes it for an approved plan.
+  so a fresh session never mistakes it for an approved plan. Handoffs you
+  ask for with [`/handoff`](../handoff) share that folder.
 - **Approving a handoff brief in plan mode only copies it** to
   `.claude/handoffs/` and gives the launch command. Planning happens in
   the new session.

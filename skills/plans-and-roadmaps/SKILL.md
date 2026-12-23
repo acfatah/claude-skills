@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.25.0
+# Plans and Roadmaps v1.25.1
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -569,6 +569,8 @@ already has it.
 - **Roadmaps:** record the launch directory under `## Decisions`, so
   every phase session starts there.
 - **Do not claim** the tool is loaded in the current session.
+- **Any other handoff,** where no such tool is missing, is the `handoff`
+  skill's. The user types `/handoff`; it writes to the same folder.
 
 ## Progress marking
 
