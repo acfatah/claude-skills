@@ -1,0 +1,17 @@
+{
+  "name": "session-forks",
+  "version": "0.4.0",
+  "description": "Draw the session id, process id and context usage above the prompt, with an icon that copies the full id, and in a fork the parent session, which a click resumes, and a pane with the whole fork family, in place of the status line",
+  "author": {
+    "name": "Achmad F. Ibrahim"
+  },
+  "license": "MIT",
+  "userConfig": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Session line above the prompt",
+      "description": "Draw the session id with a copy icon above the prompt, and hide the configured status line",
+      "default": true
+    }
+  }
+}
