@@ -2,7 +2,11 @@ import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, Plugin } from 'claude-code/testing'
 
+import type { Session } from './family'
+
 const ID = '6166e785-7d16-4b80-90b7-2820e52d67bf'
+const PARENT = '13c70db9-50ca-4be7-a163-3ecfc157dfd1'
+const HERE = '-work-app'
 const STATUS = { type: 'command', command: 'mine.sh' }
 
 const BAND = (bodyColumns = 120, surface: 'terminal' | 'desktop' = 'terminal') =>
@@ -22,11 +26,11 @@ const BAND = (bodyColumns = 120, surface: 'terminal' | 'desktop' = 'terminal') =
     viewport: { columns: bodyColumns + 5, rows: 40, isFullscreen: true },
   }) as const
 
-type Fake = { tui?: string; copy?: { isCopied: true } | { isCopied: false; reason: 'no-clipboard' }; env?: Record<string, string>; isNew?: boolean; failsOnce?: boolean }
+type Fake = { tui?: string; copy?: { isCopied: true } | { isCopied: false; reason: 'no-clipboard' }; env?: Record<string, string>; isNew?: boolean; failsOnce?: boolean; sessions?: Session[]; check?: { exists: boolean; pid: number | null }; isBusy?: boolean }
 
 // Stands for the engine beneath the mod, and records what reached it.
-const engine = (on: On, { tui = 'fullscreen', copy = { isCopied: true }, env = {}, isNew = false, failsOnce = false }: Fake = {}) => {
-  const seen = { copied: [] as string[], toasts: [] as string[], set: [] as unknown[] }
+const engine = (on: On, { tui = 'fullscreen', copy = { isCopied: true }, env = {}, isNew = false, failsOnce = false, sessions = [], check = { exists: true, pid: null }, isBusy = false }: Fake = {}) => {
+  const seen = { copied: [] as string[], toasts: [] as string[], set: [] as unknown[], loaded: [] as unknown[], checked: [] as string[][] }
   mock.env(on, env)
   const clock = mock.clock(on)
   on('command.register', () => ({ value: { command: 'session-forks' } }))
@@ -40,9 +44,24 @@ const engine = (on: On, { tui = 'fullscreen', copy = { isCopied: true }, env = {
   // Only the fields the mod reads; a new session has no `tokens` yet.
   const context = { ...(isNew ? {} : { tokens: 70123 }), window: 1000000, percent: 7, breakdown: { percentage: 18 } }
   on('session.usage', () => ({ value: { startedAt: 0, context, rateLimits: [] } as never }))
-  on('process.run', () => ({
-    value: { exitCode: 0, stdout: '{"pid":1874671}\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
+  on('process.run', (_, e) => {
+    const [mode = '', ...args] = e.argv.slice(2)
+    if (mode === 'check') seen.checked.push(args)
+    const out = { pid: { pid: 1874671 }, family: { sessions }, check }[mode]
+
+    return {
+      value: { exitCode: 0, stdout: JSON.stringify(out), stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
+    }
+  })
+  on('session.info', () => ({
+    value: { transcriptPath: `/c/projects/${HERE}/${ID}.jsonl`, state: { status: isBusy ? 'busy' : 'idle' } } as never,
   }))
+  on('session.load', (_, e) => {
+    seen.loaded.push(e.id)
+
+    // Only the engine can answer `{ id }`, so no test sees a load succeed.
+    return { skip: 'on hold' }
+  })
   on('settings.read', () => ({ value: { tui, statusLine: STATUS } }))
   on('ui.copy', (_, e) => {
     seen.copied.push(e.text)
@@ -194,4 +213,98 @@ test('the command writes the /config value', LOADED, async ($, on) => {
   expect(seen.set).toEqual([['session-forks.enabled', false]])
   expect((await $.command.run({ command: 'session-forks', args: 'maybe', ...RUN })).text).toMatch(/Usage/)
   expect(seen.set.length).toBe(1)
+})
+
+const member = (id: string, more: Partial<Session> = {}): Session => ({
+  id,
+  parent: null,
+  kind: null,
+  dir: HERE,
+  folder: '/work/app',
+  title: '',
+  pid: null,
+  ...more,
+})
+const FAMILY = [member(PARENT), member(ID, { parent: PARENT, kind: 'branch' })]
+
+// The row of a session in this family, drawn after the first scan.
+const draw = async ($: Engine, on: On, fake: Fake) => {
+  const { seen, clock } = engine(on, fake)
+  await settings($)
+  await $.session.start(START)
+  await clock.settle()
+
+  return { seen, ui: await $.ui.mount(BAND()) }
+}
+
+test('with no parent the display is a single line', LOADED, async ($, on) => {
+  const { ui } = await draw($, on, { sessions: [] })
+
+  expect(await ui.find({ type: 'Text', text: /└/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('a /branch shows its parent, with no mark', LOADED, async ($, on) => {
+  const { ui, seen } = await draw($, on, { sessions: FAMILY })
+
+  expect((await ui.find({ type: 'Text', text: /└/ }))?.text).toBe('└ ')
+  expect(await ui.find({ type: 'Text', text: PARENT })).toBeDefined()
+  await ui.press({ key: `copy:${PARENT}` })
+  expect(seen.copied).toEqual([PARENT])
+  await ui.unmount()
+})
+
+test('a /fork parent has the mark, and its process id while it runs', LOADED, async ($, on) => {
+  const { ui } = await draw($, on, {
+    sessions: [member(PARENT, { pid: 2620502 }), member(ID, { parent: PARENT, kind: 'fork' })],
+  })
+
+  expect((await ui.find({ type: 'Text', text: /└/ }))?.text).toBe('└ ⑂ ')
+  expect(await ui.find({ type: 'Text', text: '(2620502)' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a click on a closed session of this project loads it', LOADED, async ($, on) => {
+  const { ui, seen } = await draw($, on, { sessions: FAMILY })
+  await ui.press({ key: `switch:${PARENT}` })
+
+  expect(seen.checked).toEqual([[HERE, PARENT]])
+  expect(seen.loaded).toEqual([PARENT])
+  await ui.unmount()
+})
+
+const REFUSED: [string, Fake, RegExp][] = [
+  ['open in another process', { check: { exists: true, pid: 42 } }, /another process \(42\)/],
+  ['whose transcript is gone', { check: { exists: false, pid: null } }, /no longer exists/],
+  ['while Claude is working', { isBusy: true }, /still working/],
+]
+for (const [what, fake, reason] of REFUSED) {
+  test(`a click on a session ${what} is refused`, LOADED, async ($, on) => {
+    const { ui, seen } = await draw($, on, { sessions: FAMILY, ...fake })
+    await ui.press({ key: `switch:${PARENT}` })
+
+    expect(seen.loaded).toEqual([])
+    expect(seen.toasts[0]).toMatch(reason)
+    await ui.unmount()
+  })
+}
+
+test('a click on a session of another project copies the resume command', LOADED, async ($, on) => {
+  const { ui, seen } = await draw($, on, {
+    sessions: [member(PARENT, { dir: '-work-api', folder: '/work/api' }), member(ID, { parent: PARENT, kind: 'branch' })],
+  })
+  await ui.press({ key: `switch:${PARENT}` })
+
+  expect(seen.checked).toEqual([['-work-api', PARENT]])
+  expect(seen.loaded).toEqual([])
+  expect(seen.copied).toEqual([`cd /work/api && claude --resume ${PARENT}`])
+  await ui.unmount()
+})
+
+test('a switch the engine turns down says why', LOADED, async ($, on) => {
+  const { ui, seen } = await draw($, on, { sessions: FAMILY })
+  await ui.press({ key: `switch:${PARENT}` })
+
+  expect(seen.toasts).toEqual(['Not switched: on hold'])
+  await ui.unmount()
 })

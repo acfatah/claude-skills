@@ -34,3 +34,12 @@ export const isFullscreen = (tui: unknown, noFlicker: string | undefined): boole
 
   return tui === 'fullscreen'
 }
+
+// The command that resumes a session from its own folder, safe to paste.
+export const resumeCommand = (id: string, folder: string | null): string => {
+  const resume = `claude --resume ${id}`
+  if (folder === null) return resume
+  const isPlain = /^[\w@%+=:,./-]+$/.test(folder)
+
+  return `cd ${isPlain ? folder : `'${folder.replaceAll("'", "'\\''")}'`} && ${resume}`
+}

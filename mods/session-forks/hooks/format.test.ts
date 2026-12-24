@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { fitId, isFullscreen, k, usageText } from './format'
+import { fitId, isFullscreen, k, resumeCommand, usageText } from './format'
 
 const ID = '6166e785-7d16-4b80-90b7-2820e52d67bf'
 
@@ -27,4 +27,10 @@ test('CLAUDE_CODE_NO_FLICKER wins over the tui setting', () => {
   expect(isFullscreen(undefined, undefined)).toBe(false)
   expect(isFullscreen('fullscreen', '0')).toBe(false)
   expect(isFullscreen('default', '1')).toBe(true)
+})
+
+test('the resume command quotes a folder that needs it', () => {
+  expect(resumeCommand('x', '/home/me/app-1')).toBe('cd /home/me/app-1 && claude --resume x')
+  expect(resumeCommand('x', "/a b/it's")).toBe("cd '/a b/it'\\''s' && claude --resume x")
+  expect(resumeCommand('x', null)).toBe('claude --resume x')
 })

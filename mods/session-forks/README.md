@@ -2,17 +2,24 @@
 
 A Claude Code mod that draws the session line above the prompt, where it can
 hold buttons: the session id, an icon that copies it, the process id, and the
-context usage. While it is on, it takes the place of the status line you
-configured.
+context usage. In a fork, a second line shows the parent session, and a click
+on its id goes back to it. While the mod is on, it takes the place of the
+status line you configured.
 
 ```text
 6166e785-7d16-4b80-90b7-2820e52d67bf ⧉ (1874671) · 70k/1M (18%)
+└ ⑂ 13c70db9-50ca-4be7-a163-3ecfc157dfd1 ⧉ (2620502)
 ```
 
 ## What it is
 
 - **A clickable session line.** Click `⧉` to copy the full session id. The
   icon becomes `✓` for two seconds.
+- **A way back to the parent.** Click the parent's id to resume it in this
+  terminal. The fork stays saved, and `/resume` still lists it.
+- **A mark for `/fork`.** `⑂` means the session was made with `/fork`; a
+  `/branch` has no mark. The second process id shows only while another
+  process has the parent open.
 - **The same figures** as this repo's
   [`claude/statusline.sh`](../../claude/statusline.sh): tokens in the context
   window, the window's size, and the percentage the status line shows.
@@ -45,7 +52,8 @@ leave the mod off.
 ## Install
 
 The mod was tested on Claude Code 2.1.357, on Linux under WSL. The mod API is
-early access, so a later Claude Code may change it. It needs `bash` and `ps`.
+early access, so a later Claude Code may change it. It needs `bash`, `jq` and
+`ps`.
 
 Clone the repo, then start Claude Code with the mod's folder:
 
@@ -82,8 +90,25 @@ marketplace entry yet, so `/plugin install` does not find it.
   terminal session that uses the fullscreen layout, background sessions
   included. There is nothing to ask for.
 - **When it updates.** The figures are read at session start, after each
-  turn, after a compaction, and after a switch to another session.
+  turn, after a compaction, and after a switch to another session. The
+  parent is looked up at the start, after a switch, and after a turn, at
+  most once a minute.
+- **What the lookup costs.** It searches every transcript under
+  `~/.claude/projects`. Measured on one machine, 365 transcripts (357 MB)
+  took about 1.2 seconds, in the background.
 - **Nothing asks back.** The mod has no prompts.
+
+### What a click on another session does
+
+| That session | The click |
+|---|---|
+| Closed, in this project | Resumes it in this terminal |
+| Open in another process | Refuses, and names the process id |
+| In another project | Copies `cd <folder> && claude --resume <id>` |
+| No longer on disk | Says that its transcript is gone |
+
+While Claude is working, a click only says to wait. The process and the
+transcript are checked at the click, not taken from the last lookup.
 
 ### The `/session-forks` command
 
@@ -93,7 +118,8 @@ marketplace entry yet, so `/plugin install` does not find it.
 
 ### Example prompts
 
-- **Copy the id:** click `⧉`.
+- **Copy an id:** click the `⧉` after it.
+- **Try a fork:** `/branch`, then click the parent's id to go back.
 - **Check it:** `/session-forks`
 - **Turn it off:** `/session-forks off`
 - **Turn it back on:** `/session-forks on`, or the row in `/config`.
@@ -105,12 +131,16 @@ Run these from the repo root after a change:
 ```bash
 claude plugin validate mods/session-forks
 claude plugin test mods/session-forks
+bun test mods/session-forks/scripts
 ```
 
 - **`validate`** warns that the mod has no icon; that is expected.
-- **`test`** checks the line, the narrow row, the copied text, the failure
-  fallback, which settings change, and that the mod stays out of the classic
-  layout and other surfaces.
+- **`claude plugin test`** checks both lines, the narrow row, the copied
+  text, each result of a click, the family tree, the failure fallback, which
+  settings change, and that the mod stays out of the classic layout and other
+  surfaces.
+- **`bun test`** runs `scripts/sessions.sh` on made-up transcripts: branches,
+  forks, `/clear`, nested forks, missing parents and stale process files.
 
 Gotchas:
 
@@ -125,9 +155,19 @@ Gotchas:
 - **A blank row can stay below the prompt** when several sessions start at
   the same moment. Claude Code then keeps the space of the status line it
   read first. Any settings change clears it.
-- **The process id can be missing** where `ps` is not available or no parent
-  process is named `claude`.
+- **It reads undocumented files.** The parent comes from markers in the
+  transcripts, and the process ids from `~/.claude/sessions/*.json`. A
+  Claude Code release can change either; the second line then goes away.
+- **A `/fork` can show no parent.** Its transcript does not name one, so the
+  mod looks for the session that holds the last message the fork copied.
+  Once that transcript is deleted, there is nothing to match.
+- **The parent can differ from `claude/statusline.sh`.** That script goes by
+  copied session ids, which after a `/clear`, or in a `/fork` of a
+  `/branch`, belong to an older session.
+- **Refusals show as a toast** in the top-right corner, not in the row.
+- **Off Linux, a stale process file can block a switch.** Without `/proc`,
+  the mod cannot tell a reused process id from the original.
 
 The code is in [`hooks/register.tsx`](hooks/register.tsx),
-[`hooks/format.ts`](hooks/format.ts) and
+[`hooks/family.ts`](hooks/family.ts), [`hooks/format.ts`](hooks/format.ts) and
 [`scripts/sessions.sh`](scripts/sessions.sh).
