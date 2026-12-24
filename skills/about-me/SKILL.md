@@ -1,13 +1,16 @@
 ---
 name: about-me
-description: Interview the user and write or update the "About me" section of their global CLAUDE.md - role, skills grouped by recency, stack, environment, working preferences and learning goals - or a project's Quality bar with /about-me project. A second run summarizes the section, then updates, adds or removes fields, or only shows it. Runs only when the user types /about-me.
+description: Interview the user and write or update a short "About me" section in their global CLAUDE.md - role, skills grouped by recency, how to treat unfamiliar tools, and default stack - or a project's Quality bar with /about-me project. A second run summarizes the section, then updates, adds or removes fields, or only shows it. Runs only when the user types /about-me.
 argument-hint: [project]
 disable-model-invocation: true
 ---
 
-# About Me v1.3.0
+# About Me v2.0.0
 
 Interview the user and write the section of `CLAUDE.md` that describes them.
+Keep it very short: it loads in every session, and it only shapes the
+output. A line belongs there only if Claude would act differently without
+it.
 Arguments: "$ARGUMENTS"
 
 ## Arguments
@@ -37,6 +40,11 @@ Arguments: "$ARGUMENTS"
    - **Missing:** each template field that is not in the section, not in
      the comment's `skipped` list, and not covered by another section.
    - **Skipped:** name the `skipped` fields in one line, without a flag.
+   - **Retired:** a field from an older template (see Retired fields).
+     Propose its merge or removal with the questions in step 5; one the
+     user accepts counts as a picked field.
+   - **Too long:** a global section over the limit in Length. Propose what
+     to shorten in the same way.
 5. **Ask what to change.** Number the fields and ask these four questions
    together, as a numbered list in the reply, not with AskUserQuestion:
    1. **Update** which fields? Default: none.
@@ -66,19 +74,17 @@ Arguments: "$ARGUMENTS"
 ## Interview
 
 - **Detect before asking.** Propose what the machine shows, for the user to
-  confirm or correct:
-  - **OS and WSL:** `uname -sr`; a kernel release with `microsoft` means WSL.
-  - **Shell:** `$SHELL`.
-  - **Editor:** `$VISUAL`, then `$EDITOR`.
+  confirm or correct. Leave out the OS and shell, which Claude Code already
+  gives Claude in every session:
   - **Package managers:** which of `bun`, `pnpm`, `npm`, `yarn`, `uv`,
     `pip`, `cargo` and `go` are on `PATH` (`command -v`).
 - **Read auto-memory for proposals,** for the global file only. Use the
   memory directory that this session's instructions name; if they name none,
   or it has no `MEMORY.md`, skip this without comment.
   - **Which files:** those whose frontmatter type is `user` or `feedback`.
-    `user` notes suggest role, skills and learning goals; `feedback` notes
-    suggest how I work. On a later run, use only what bears on the fields
-    being updated or added.
+    `user` notes suggest role, skills and areas to go deeper on;
+    `feedback` notes suggest how I work. On a later run, use only what
+    bears on the fields being updated or added.
   - **Propose, never assume:** offer each fact as that question's default
     and name its file, such as "Memory (`user-role.md`) says frontend
     developer. Correct?". Never write one the user did not confirm.
@@ -93,24 +99,25 @@ Arguments: "$ARGUMENTS"
 - **Rounds of up to 4 questions.** Use AskUserQuestion for fixed choices,
   such as how I work. It takes at most 4 options per question, so use a
   numbered list in the reply for longer choices, and for free text such as
-  role, skill lists and learning goals.
+  role and skill lists.
 - **A default for every question,** or say why it has none. Role and skill
   lists have no default unless memory suggests one: only the user knows
   them.
 - **Fields,** asked in this order of value:
   1. **Role and experience:** job and years. Sets how deep explanations go.
-  2. **Use daily / Used before, may be rusty / New to me:** skills by
-     recency, not strength, since recency is a fact and ages well.
-  3. **Learning goals:** areas where the user wants the reasoning, not
-     only finished code.
-  4. **How I work:** what Claude may do alone, and what to ask about first,
-     such as dependencies or architecture changes.
-  5. **Default stack:** tools to assume when a project does not say.
-  6. **Environment:** from detection.
+  2. **Use daily / Used before, may be rusty:** skills by recency, not
+     strength, since recency is a fact and ages well.
+  3. **Go deeper on:** optional; areas where the user wants fuller
+     teaching. Fills the end of "Anything else".
+  4. **Default stack:** optional; tools to assume when a project does not
+     say, the preferred package manager included. Being on `PATH` does not
+     show a preference, so ask.
+  5. **How I work:** what Claude may do alone, and what to ask about first.
+     Ask only when no other section covers it.
 - **Leave out** biography, company names, job history, personality
-  instructions and project details. If the user gives them, say in one
-  line why they do not belong (project details go in the project's
-  `CLAUDE.md`) and drop them.
+  instructions, editor, OS, shell and project details. If the user gives
+  them, say in one line why they do not belong (project details go in the
+  project's `CLAUDE.md`) and drop them.
 
 ## Section written
 
@@ -124,27 +131,44 @@ Fill from the interview, and leave out a field the user skipped.
 
 <!-- about-me: updated YYYY-MM-DD; skipped: <fields> -->
 
-- **Role:** … years …
-- **Use daily:** … Skip the basics.
+- **Role:** …, … years.
+- **Use daily:** … Skip the basics, but point out newer APIs.
 - **Used before, may be rusty:** … Give a short refresher.
-- **New to me:** … Explain the reasoning and risks.
-- **Not listed here:** Treat it as new to me. Finish the task, then briefly
-  explain the key choices, compared with what I use daily. Flag risky or
-  unidiomatic choices, since I may miss them in review.
-- **Stay current:** Point out when my approach is outdated or a newer API
-  exists, even in areas I use daily.
+- **Anything else:** Treat as new to me. Briefly explain key choices and
+  flag risks I may miss in review. Go deeper on: …
 - **Default stack:** … A project's own config wins.
-- **Environment:** …
 - **How I work:** …
-- **Learning:** …
 ```
 
-- **Two fields are written without asking,** unless they are in `skipped`.
-  The user sees them in the draft and can decline them there:
-  - **Not listed here** covers a project whose language or framework is in
-    none of the skill lists. Without a "Use daily" field, leave out
-    "compared with what I use daily".
-  - **Stay current** covers tools that change under a "use daily" skill.
+- **Anything else** is written without asking, unless it is in `skipped`;
+  the user sees it in the draft and can decline it there. It covers every
+  tool in neither skill list, so leave it out when the section has no skill
+  list. Leave out "Go deeper on: …" when the user names no area.
+- **How I work** is left out when another section covers it.
+
+### Length
+
+- **At most 10 lines** for the global section, wrapped at 80 columns,
+  without the heading, the comment and blank lines.
+- **Group related tools** before cutting any, such as "React and its
+  ecosystem" for six libraries. A tool that is cut falls under "Anything
+  else", so Claude would treat it as new to the user.
+- **Still too long:** propose what to drop, starting with the default stack.
+  Never drop a field without the user's yes.
+
+### Retired fields
+
+Sections written before v2.0.0 may hold these. Offer the change, and keep
+the field word for word if the user declines:
+
+- **New to me:** remove; "Anything else" covers it.
+- **Not listed here:** replace with "Anything else".
+- **Stay current:** merge into "Use daily".
+- **Learning:** move its areas to "Go deeper on".
+- **Environment:** remove, but move a preferred package manager to
+  "Default stack".
+
+Take a retired field out of the comment's `skipped` list as well.
 
 ### The comment
 
@@ -155,7 +179,7 @@ Fill from the interview, and leave out a field the user skipped.
   old date, leave `updated` out; the section then stays flagged as stale.
 - **`skipped`** lists the fields the user declined or removed, by their
   template label in lowercase, separated by commas, such as
-  `skipped: default stack, learning`. Add a field when the user skips or
+  `skipped: default stack, how i work`. Add a field when the user skips or
   removes it, and take it out when the user adds it back. Leave out
   `; skipped: …` when the list is empty.
 - **Neither part:** leave out the comment.
@@ -171,7 +195,7 @@ these from the resolved file's folder:
 2. **Remote?** `git remote`. With no output, there is no warning.
 3. **Public?** `gh repo view --json nameWithOwner,visibility`.
    - **`PUBLIC`:** warn that committing and pushing the file publishes the
-     user's role, weak areas and habits in that repo, and name it.
+     user's role, skills and habits in that repo, and name it.
    - **`PRIVATE` or `INTERNAL`:** say in one line who can read it after a
      push: the people with access to that repo, or the whole enterprise.
    - **`gh` fails or is missing:** say that the visibility is unknown and
