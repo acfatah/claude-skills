@@ -13,9 +13,10 @@ export type Session = {
   pid: number | null
 }
 
-// A session and how deep it sits in the tree. `session` is absent when its
-// transcript is gone.
-export type Row = { id: string; session?: Session; depth: number; isLast: boolean; rails: boolean[] }
+// A session's place in the tree. `rails` says, for each session above it from
+// the original down, whether another one follows that session. `session` is
+// absent when its transcript is gone.
+export type Row = { id: string; session?: Session; isLast: boolean; rails: boolean[] }
 
 // `original` is the session everything was copied from.
 export type Family = { parent?: Session; parentId?: string; original: string; rows: Row[]; forks: number }
@@ -41,7 +42,7 @@ export const family = (sessions: readonly Session[], self: string): Family => {
   const walk = (id: string, rails: boolean[], isLast: boolean) => {
     if (drawn.has(id)) return
     drawn.add(id)
-    rows.push({ id, session: byId.get(id), depth: rails.length, isLast, rails })
+    rows.push({ id, session: byId.get(id), isLast, rails })
     const below = (children.get(id) ?? []).filter(c => !drawn.has(c))
     below.forEach((c, i) => walk(c, [...rails, !isLast], i === below.length - 1))
   }

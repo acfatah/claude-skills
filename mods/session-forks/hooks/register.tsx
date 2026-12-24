@@ -2,10 +2,22 @@ import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 
 import { family } from './family'
 import type { Session } from './family'
-import { COPIED, COPY, fitId, isFullscreen, resumeCommand, usageText } from './format'
+import {
+  COPIED,
+  COPY,
+  fitId,
+  fitTitle,
+  forksText,
+  isFullscreen,
+  resumeCommand,
+  shortId,
+  treePrefix,
+  usageText,
+} from './format'
 import type { Usage } from './format'
 
 const NAME = 'session-forks'
+const PANE = 'forks'
 const COPIED_MS = 2000
 // A scan reads every transcript, so a turn's end starts one at most this
 // often. A session start and a switch always do.
@@ -60,6 +72,32 @@ const readPid = async ($: EngineInterface) => {
 const projectDir = async ($: EngineInterface): Promise<string> =>
   (await $.session.info()).transcriptPath.split('/').at(-2) ?? ''
 
+const isPaneOpen = async ($: EngineInterface): Promise<boolean> =>
+  (await $.ui.panes()).some(p => p.id === PANE)
+
+// A pane stays open when its mod reloads, so turning the mod off closes it.
+const closePane = async ($: EngineInterface) => {
+  try {
+    if (await isPaneOpen($)) await $.ui.close({ id: PANE })
+  } catch {
+    // It stays open; its close mark still works.
+  }
+}
+
+const closeEmptyPane = async ($: EngineInterface) => {
+  if (family(sessions, await $.session.id()).forks === 0) await closePane($)
+}
+
+const togglePane = async ($: EngineInterface) => {
+  if (await isPaneOpen($)) {
+    await $.ui.close({ id: PANE })
+
+    return
+  }
+  await $.ui.open({ id: PANE, title: 'Session forks' })
+  void scan($)
+}
+
 // Finds every session made by /branch or /fork. A failure leaves none, so no
 // second line draws rather than a wrong one.
 const scan = async ($: EngineInterface, everyMs = 0) => {
@@ -77,6 +115,7 @@ const scan = async ($: EngineInterface, everyMs = 0) => {
   if (mine !== scans) return
   sessions = found
   redraw($)
+  await closeEmptyPane($)
 }
 
 const copyId = async ($: EngineInterface, id: string, surface: RenderSurface) => {
@@ -93,6 +132,11 @@ const copyId = async ($: EngineInterface, id: string, surface: RenderSurface) =>
     copiedId = undefined
     redraw($)
   })
+}
+
+// Another session is in this terminal now.
+const update = async ($: EngineInterface) => {
+  await Promise.all([refresh($), scan($)])
 }
 
 // Goes to another session in this terminal, or says why not. The process and
@@ -129,7 +173,13 @@ const switchTo = async ($: EngineInterface, id: string, surface: RenderSurface) 
       return
     }
     const { skip } = await $.session.load({ id })
-    if (skip !== undefined) $.ui.toast(`Not switched: ${skip}`)
+    if (skip !== undefined) {
+      $.ui.toast(`Not switched: ${skip}`)
+
+      return
+    }
+    // The engine skips a mod's own session.load hook for its own call.
+    void update($)
   } catch (error) {
     $.ui.toast(`Not switched: ${error instanceof Error ? error.message : String(error)}`)
   }
@@ -161,6 +211,8 @@ export const register: Register = (on, options) => {
       void refresh($)
       void readPid($)
       void scan($)
+    } else {
+      void closePane($)
     }
 
     return next(e)
@@ -168,10 +220,7 @@ export const register: Register = (on, options) => {
 
   on('session.load', async ($, e, next) => {
     const result = await next(e)
-    if (isEnabled) {
-      void refresh($)
-      void scan($)
-    }
+    if (isEnabled) void update($)
 
     return result
   })
@@ -226,12 +275,30 @@ export const register: Register = (on, options) => {
       </Box>
     )
 
-    const { parentId, parent } = family(sessions, id)
-    if (parentId === undefined) return first
+    const { parentId, parent, forks } = family(sessions, id)
+    if (parentId === undefined && forks === 0) return first
+
+    const count = forks === 0 ? '' : forksText(forks)
+    const countButton = count && (
+      <Button key="forks" label="Show or hide the forks" plain onPress={() => togglePane($)}>
+        <Text dimColor>{count}</Text>
+      </Button>
+    )
+    if (parentId === undefined) {
+      return (
+        <Box flexDirection="column">
+          {first}
+          <Box flexDirection="row">
+            <Text dimColor>{'└ '}</Text>
+            {countButton}
+          </Box>
+        </Box>
+      )
+    }
 
     // Only a /fork has the mark, as in claude/statusline.sh.
     const lead = sessions.find(s => s.id === id)?.kind === 'fork' ? '└ ⑂ ' : '└ '
-    const parentPid = parent?.pid ? `(${parent.pid})` : ''
+    const after = [parent?.pid ? `(${parent.pid})` : '', count ? '· ' : ''].filter(Boolean).join(' ')
 
     return (
       <Box flexDirection="column">
@@ -239,10 +306,11 @@ export const register: Register = (on, options) => {
         <Box flexDirection="row">
           <Text dimColor>{lead}</Text>
           <Button key={`switch:${parentId}`} label="Switch to the parent session" plain onPress={press => switchTo($, parentId, press.surface)}>
-            <Text dimColor>{fitId(parentId, parentPid, columns, lead)}</Text>
+            <Text dimColor>{fitId(parentId, after + count, columns, lead)}</Text>
           </Button>
           {copyIcon(parentId)}
-          <Text dimColor wrap="truncate">{parentPid}</Text>
+          <Text dimColor>{after}</Text>
+          {countButton}
         </Box>
       </Box>
     )
@@ -252,5 +320,38 @@ export const register: Register = (on, options) => {
     const { Text } = $.ui.resolve(e)
 
     return <Text dimColor>{await $.session.id()}</Text>
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const { Box, Button, Text } = $.ui.resolve(e)
+    const self = await $.session.id()
+
+    return (
+      <Box flexDirection="column">
+        {family(sessions, self).rows.map(({ id, session, isLast, rails }) => {
+          const prefix = treePrefix(rails, isLast) + (id === self ? '* ' : '')
+          // Beside the title: a space, the short id and the icon's three cells.
+          const room = e.props.bodyColumns - prefix.length - 12
+          const title = fitTitle(session ? session.title || 'Untitled' : 'Transcript gone', room)
+
+          return (
+            <Box key={`row:${id}`} flexDirection="row">
+              <Text dimColor>{prefix}</Text>
+              {id === self ? (
+                <Text>{`${title} ${shortId(id)}`}</Text>
+              ) : (
+                <Button key={`switch:${id}`} label={`Switch to ${title}`} plain onPress={press => switchTo($, id, press.surface)}>
+                  <Text>{title}</Text>
+                  <Text dimColor>{` ${shortId(id)}`}</Text>
+                </Button>
+              )}
+              <Button key={`copy:${id}`} label="Copy the session id" plain onPress={press => copyId($, id, press.surface)}>
+                <Text dimColor>{` ${copiedId === id ? COPIED : COPY} `}</Text>
+              </Button>
+            </Box>
+          )
+        })}
+      </Box>
+    )
   })
 }

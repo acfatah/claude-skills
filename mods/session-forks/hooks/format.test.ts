@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { fitId, isFullscreen, k, resumeCommand, usageText } from './format'
+import { fitId, fitTitle, forksText, isFullscreen, k, resumeCommand, treePrefix, usageText } from './format'
 
 const ID = '6166e785-7d16-4b80-90b7-2820e52d67bf'
 
@@ -33,4 +33,21 @@ test('the resume command quotes a folder that needs it', () => {
   expect(resumeCommand('x', '/home/me/app-1')).toBe('cd /home/me/app-1 && claude --resume x')
   expect(resumeCommand('x', "/a b/it's")).toBe("cd '/a b/it'\\''s' && claude --resume x")
   expect(resumeCommand('x', null)).toBe('claude --resume x')
+})
+
+test('one fork is singular', () => {
+  expect([1, 2].map(forksText)).toEqual(['1 fork', '2 forks'])
+})
+
+test('a title is one line, cut with an ellipsis', () => {
+  expect(fitTitle('two\n lines', 20)).toBe('two lines')
+  expect(fitTitle('abcdef', 4)).toBe('abc…')
+  expect(fitTitle('abcd', 4)).toBe('abcd')
+})
+
+test('tree lines continue only past a session that another follows', () => {
+  expect(treePrefix([], true)).toBe('')
+  expect(treePrefix([false], false)).toBe('├ ')
+  expect(treePrefix([false, true], true)).toBe('│ └ ')
+  expect(treePrefix([false, false], true)).toBe('  └ ')
 })

@@ -12,7 +12,7 @@ const s = (id: string, parent: string | null = null): Session => ({
   title: id,
   pid: null,
 })
-const ids = (f: ReturnType<typeof family>) => f.rows.map(r => `${'>'.repeat(r.depth)}${r.id}`)
+const ids = (f: ReturnType<typeof family>) => f.rows.map(r => `${'>'.repeat(r.rails.length)}${r.id}`)
 
 // a -> b -> c, a -> d, and an unrelated x -> y.
 const ALL = [s('a'), s('b', 'a'), s('c', 'b'), s('d', 'a'), s('x'), s('y', 'x')]

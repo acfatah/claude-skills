@@ -1,7 +1,7 @@
 {
   "name": "session-forks",
-  "version": "0.2.0",
-  "description": "Draw the session id, process id and context usage above the prompt, with an icon that copies the full id, and in a fork the parent session, which a click resumes, in place of the status line",
+  "version": "0.3.0",
+  "description": "Draw the session id, process id and context usage above the prompt, with an icon that copies the full id, and in a fork the parent session, which a click resumes, and a pane with the whole fork family, in place of the status line",
   "author": {
     "name": "Achmad F. Ibrahim"
   },

@@ -43,3 +43,18 @@ export const resumeCommand = (id: string, folder: string | null): string => {
 
   return `cd ${isPlain ? folder : `'${folder.replaceAll("'", "'\\''")}'`} && ${resume}`
 }
+
+export const forksText = (n: number): string => (n === 1 ? '1 fork' : `${n} forks`)
+
+// The lines left of a row in the tree. `rails` says, for each session above
+// it from the original down, whether another one follows that session.
+export const treePrefix = (rails: readonly boolean[], isLast: boolean): string =>
+  rails.length === 0 ? '' : rails.slice(1).map(r => (r ? '│ ' : '  ')).join('') + (isLast ? '└ ' : '├ ')
+
+// A title on one line, cut to `columns`.
+export const fitTitle = (title: string, columns: number): string => {
+  const letters = [...title.replace(/\s+/g, ' ').trim()]
+  if (letters.length <= columns) return letters.join('')
+
+  return `${letters.slice(0, Math.max(1, columns - 1)).join('')}…`
+}

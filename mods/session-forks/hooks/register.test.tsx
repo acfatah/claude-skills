@@ -30,7 +30,7 @@ type Fake = { tui?: string; copy?: { isCopied: true } | { isCopied: false; reaso
 
 // Stands for the engine beneath the mod, and records what reached it.
 const engine = (on: On, { tui = 'fullscreen', copy = { isCopied: true }, env = {}, isNew = false, failsOnce = false, sessions = [], check = { exists: true, pid: null }, isBusy = false }: Fake = {}) => {
-  const seen = { copied: [] as string[], toasts: [] as string[], set: [] as unknown[], loaded: [] as unknown[], checked: [] as string[][] }
+  const seen = { copied: [] as string[], toasts: [] as string[], set: [] as unknown[], loaded: [] as unknown[], checked: [] as string[][], panes: [] as string[] }
   mock.env(on, env)
   const clock = mock.clock(on)
   on('command.register', () => ({ value: { command: 'session-forks' } }))
@@ -63,6 +63,17 @@ const engine = (on: On, { tui = 'fullscreen', copy = { isCopied: true }, env = {
     return { skip: 'on hold' }
   })
   on('settings.read', () => ({ value: { tui, statusLine: STATUS } }))
+  on('ui.panes', () => ({ value: seen.panes.map(id => ({ id })) as never }))
+  on('ui.open', (_, e) => {
+    seen.panes.push(e.id)
+
+    return { value: { isPlaced: true } }
+  })
+  on('ui.close', (_, e) => {
+    seen.panes.splice(seen.panes.indexOf(e.id), 1)
+
+    return { value: undefined }
+  })
   on('ui.copy', (_, e) => {
     seen.copied.push(e.text)
 
@@ -307,4 +318,108 @@ test('a switch the engine turns down says why', LOADED, async ($, on) => {
 
   expect(seen.toasts).toEqual(['Not switched: on hold'])
   await ui.unmount()
+})
+
+const PANE = (bodyColumns = 60) =>
+  ({
+    plugin: 'session-forks',
+    surface: 'terminal',
+    component: 'Pane',
+    requestId: 'forks',
+    props: {
+      title: 'Session forks',
+      isFocused: false,
+      bodyColumns,
+      placement: 'dock',
+      scroll: { offset: 0, bodyRows: 20 },
+      view: {},
+    },
+  }) as const
+const A = 'aaaaaaaa-0000-4000-8000-000000000000'
+const B = 'bbbbbbbb-0000-4000-8000-000000000000'
+
+// What the second line says, or undefined with none.
+const secondLine = async (ui: { findAll: (q: { type: string }) => Promise<readonly { text: string }[]> }) => {
+  const texts = (await ui.findAll({ type: 'Text' })).map(t => t.text)
+  const at = texts.findIndex(t => t.startsWith('└'))
+
+  return at < 0 ? undefined : texts.slice(at).join('')
+}
+
+const LINES: [string, Session[], string | undefined][] = [
+  ['no parent and no forks', [], undefined],
+  ['a parent and no other forks', FAMILY, `└ ${PARENT} ⧉ `],
+  [
+    'a parent and other forks',
+    [member(PARENT, { pid: 7 }), member(ID, { parent: PARENT, kind: 'fork' }), member(A, { parent: ID }), member(B, { parent: PARENT })],
+    `└ ⑂ ${PARENT} ⧉ (7) · 2 forks`,
+  ],
+  ['no parent but forks', [member(ID), member(A, { parent: ID })], '└ 1 fork'],
+]
+for (const [what, sessions, line] of LINES) {
+  test(`the second line with ${what}`, LOADED, async ($, on) => {
+    const { ui } = await draw($, on, { sessions })
+
+    expect(await secondLine(ui)).toBe(line)
+    await ui.unmount()
+  })
+}
+
+test('the count opens the pane, and closes it', LOADED, async ($, on) => {
+  const { ui, seen } = await draw($, on, { sessions: [member(ID), member(A, { parent: ID })] })
+  await ui.press({ key: 'forks' })
+  expect(seen.panes).toEqual(['forks'])
+  await ui.press({ key: 'forks' })
+  expect(seen.panes).toEqual([])
+  await ui.unmount()
+})
+
+test('a scan that finds no fork left closes the pane', LOADED, async ($, on) => {
+  const sessions = [member(ID), member(A, { parent: ID })]
+  const { seen, clock } = engine(on, { sessions })
+  await settings($)
+  await $.session.start(START)
+  await clock.settle()
+  seen.panes.push('forks')
+  sessions.length = 0
+  await $.session.start(START)
+  await clock.settle()
+
+  expect(seen.panes).toEqual([])
+})
+
+test('the pane draws the tree, with the current session as plain text', LOADED, async ($, on) => {
+  const sessions = [
+    member(PARENT, { title: 'Start' }),
+    member(ID, { parent: PARENT, title: 'Here' }),
+    member(A, { parent: ID, title: 'A title too long for the pane' }),
+    member(B, { parent: PARENT }),
+  ]
+  const { ui: band, seen } = await draw($, on, { sessions })
+  await band.unmount()
+  const ui = await $.ui.mount(PANE(30))
+
+  const rows = []
+  for (const id of [PARENT, ID, A, B]) rows.push((await ui.find({ key: `row:${id}` }))?.text)
+  expect(rows).toEqual([
+    'Start 13c70db9 ⧉ ',
+    '├ * Here 6166e785 ⧉ ',
+    '│ └ A title too l… aaaaaaaa ⧉ ',
+    '└ Untitled bbbbbbbb ⧉ ',
+  ])
+  expect(await ui.find({ key: `switch:${ID}` })).toBeUndefined()
+  await ui.press({ key: `switch:${A}` })
+  expect(seen.loaded).toEqual([A])
+  await ui.press({ key: `copy:${ID}` })
+  expect(seen.copied).toEqual([ID])
+  await ui.unmount()
+})
+
+test('turned off, the mod closes its pane', { ...LOADED, options: { enabled: false } }, async ($, on) => {
+  const { seen, clock } = engine(on)
+  seen.panes.push('forks')
+  await $.session.start(START)
+  await clock.settle()
+
+  expect(seen.panes).toEqual([])
 })
