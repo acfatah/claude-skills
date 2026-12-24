@@ -30,7 +30,12 @@ const branched = (from: number, rows: Message[]) => rows.map(r => ({ ...r, forke
 let count = 0
 // A config folder holding these transcripts, all in one project unless `dir`
 // says otherwise.
-const config = (sessions: { n: number; rows: object[]; dir?: string; title?: string }[], processes: object[] = []) => {
+// `jobs` maps a background session to the parent its state file names.
+const config = (
+  sessions: { n: number; rows: object[]; dir?: string; title?: string }[],
+  processes: object[] = [],
+  jobs: Record<number, number> = {},
+) => {
   const home = join(root, String(count++))
   mkdirSync(join(home, 'sessions'), { recursive: true })
   for (const { n, rows, dir = HERE, title } of sessions) {
@@ -42,6 +47,10 @@ const config = (sessions: { n: number; rows: object[]; dir?: string; title?: str
       ...(title ? [{ type: 'ai-title', aiTitle: 'old', sessionId: id(n) }, { type: 'ai-title', aiTitle: title, sessionId: id(n) }] : []),
     ]
     writeFileSync(join(home, 'projects', dir, `${id(n)}.jsonl`), all.map(r => JSON.stringify(r)).join('\n') + '\n')
+  }
+  for (const [n, parent] of Object.entries(jobs)) {
+    mkdirSync(join(home, 'jobs', n), { recursive: true })
+    writeFileSync(join(home, 'jobs', n, 'state.json'), JSON.stringify({ sessionId: id(+n), forkParentSessionId: id(parent) }))
   }
   processes.forEach((p, i) => writeFileSync(join(home, 'sessions', `${i}.json`), JSON.stringify(p)))
 
@@ -133,6 +142,44 @@ test('a missing parent keeps the id a /branch names, and none for a /fork', () =
     { n: 3, rows: [notice(3, 3), message('gone', 2)] },
   ])
   expect(parents(home)).toEqual({ 2: 'branch of 1' })
+})
+
+const derived = (self: number, ...from: [string, number][]) => ({
+  type: 'derived-from',
+  sessionId: id(self),
+  sessions: from.map(([via, n]) => ({ via, id: id(n) })),
+})
+const inTree = (rows: Message[]) => rows.map(r => ({ parentUuid: null, ...r }))
+
+test('a --fork-session copy names its parent in its latest record', () => {
+  const home = config([
+    { n: 1, rows: inTree(base) },
+    { n: 2, rows: [derived(2, ['clear', 9]), ...inTree(base), derived(2, ['clear', 9], ['fork', 1], ['resume', 7])] },
+  ])
+  expect(parents(home)).toEqual({ 1: null, 2: 'branch of 1' })
+})
+
+test('a session started with /clear in a fork keeps the record, but is no fork', () => {
+  const home = config([
+    { n: 1, rows: inTree(base) },
+    { n: 2, rows: [derived(2, ['fork', 1]), ...inTree(base)] },
+    { n: 3, rows: [derived(3, ['clear', 2], ['fork', 1]), ...inTree([message('new', 9)])] },
+    { n: 4, rows: [derived(4, ['clear', 5], ['fork', 8]), ...inTree([message('new2', 9)])] },
+  ])
+  expect(parents(home)).toEqual({ 1: null, 2: 'branch of 1' })
+})
+
+test('a /fork copy keeps a deleted parent that its job or its record names', () => {
+  const home = config(
+    [
+      { n: 2, rows: [notice(2, 3), message('gone', 2)] },
+      { n: 3, rows: [derived(3, ['branch', 8], ['background', 9]), notice(3, 3), ...branched(8, [message('gone2', 2)])] },
+      { n: 4, rows: [message('no notice', 2)] },
+    ],
+    [],
+    { 2: 1, 4: 1, 6: 1 },
+  )
+  expect(parents(home)).toEqual({ 2: 'fork of 1', 3: 'fork of 9', 4: 'fork of 1' })
 })
 
 test('each row has its latest title and the folder its project is named after', () => {

@@ -31,8 +31,9 @@ Database sharding 13c70db9 ⧉
   `/branch` has no mark. The second process id shows only while another
   process has the parent open.
 - **The whole family.** `N forks` counts every session made from the same
-  original by `/branch` or `/fork`, at any depth, except the original and
-  the current one. Click it to open the pane, and again to close it.
+  original by `/branch`, `/fork` or `--fork-session`, at any depth, except
+  the original and the current one. Click it to open the pane, and again to
+  close it.
 - **A pane to move around in.** Click a row to switch to that session, or its
   `⧉` to copy its id. The current session is plain text.
 - **The same figures** as this repo's
@@ -48,8 +49,9 @@ Database sharding 13c70db9 ⧉
 
 - **Not a status line script.** Claude Code's status line accepts text and
   links but no buttons, so the mod draws in the row above the prompt.
-- **Not a session list.** Only sessions related by `/branch` or `/fork`
-  show; use `/resume` for the rest.
+- **Not a session list.** Only forks of the same original show. The
+  [`session-forks`](../../skills/session-forks) skill lists the forks of
+  every project, and `/resume` lists all sessions.
 - **Not configurable content.** It shows its own line, not the output of
   your `statusLine` command.
 - **Not for other surfaces.** The desktop app, the web app and IDE
@@ -58,7 +60,7 @@ Database sharding 13c70db9 ⧉
 ## When not to use
 
 - **Your status line shows other things**, such as a git branch or cost →
-  turn the mod off with `/session-forks off`, or do not load it.
+  turn the mod off with `/session-line off`, or do not load it.
 - **You use the classic layout** (`"tui": "default"`) → nothing to do. It has
   no mouse clicks, so the mod leaves your status line in place.
 
@@ -127,20 +129,20 @@ marketplace entry yet, so `/plugin install` does not find it.
 While Claude is working, a click only says to wait. The process and the
 transcript are checked at the click, not taken from the last lookup.
 
-### The `/session-forks` command
+### The `/session-line` command
 
-- **`/session-forks off`** and **`/session-forks on`:** set the same value as
+- **`/session-line off`** and **`/session-line on`:** set the same value as
   the `/config` row.
-- **`/session-forks`:** shows whether the line is on.
+- **`/session-line`:** shows whether the line is on.
 
 ### Example prompts
 
 - **Copy an id:** click the `⧉` after it.
 - **Try a fork:** `/branch`, then click the parent's id to go back.
-- **Check it:** `/session-forks`
+- **Check it:** `/session-line`
 - **See all forks:** click `N forks`, then a row to go to that session.
-- **Turn it off:** `/session-forks off`
-- **Turn it back on:** `/session-forks on`, or the row in `/config`.
+- **Turn it off:** `/session-line off`
+- **Turn it back on:** `/session-line on`, or the row in `/config`.
 
 ### Checks
 
@@ -158,11 +160,12 @@ bun test mods/session-forks/scripts
   fallback, which settings change, and that the mod stays out of the classic
   layout and other surfaces. A switch that succeeds needs a real session.
 - **`bun test`** runs `scripts/sessions.sh` on made-up transcripts: branches,
-  forks, `/clear`, nested forks, missing parents and stale process files.
+  forks, `--fork-session`, `/clear`, nested forks, missing parents and stale
+  process files.
 
 Gotchas:
 
-- **The switch covers all sessions.** `/session-forks off` in one session
+- **The switch covers all sessions.** `/session-line off` in one session
   turns the line off in every open one, because the value is saved in your
   user settings.
 - **A narrow row shortens the id** to its first 8 characters. The icon still
@@ -174,18 +177,20 @@ Gotchas:
   the same moment. Claude Code then keeps the space of the status line it
   read first. Any settings change clears it.
 - **It reads undocumented files.** The family comes from markers in the
-  transcripts, and the process ids from `~/.claude/sessions/*.json`. Both
-  were checked on Claude Code 2.1.357. A later release can change either;
-  the second line then goes away.
+  transcripts, and the process ids from `~/.claude/sessions/*.json` and
+  the parents of background forks from `~/.claude/jobs/*/state.json`. All
+  were checked on Claude Code 2.1.358. A later release can change any of
+  them; the second line then goes away.
 - **A new fork can take a minute to be counted.** The lookup after a turn
   runs at most once a minute. Opening the pane looks again at once.
 - **The pane closes when no fork is left to count.** With one fork, that
   happens as soon as you switch to it; the parent's id takes you back.
 - **A narrow terminal puts the pane above the prompt.** Below 110 columns
   Claude Code does not dock it beside the conversation.
-- **A `/fork` can show no parent.** Its transcript does not name one, so the
-  mod looks for the session that holds the last message the fork copied.
-  Once that transcript is deleted, there is nothing to match.
+- **An old `/fork` can show no parent.** When neither its transcript nor its
+  background job names one, the mod looks for the session that holds the
+  last message the fork copied. Once that transcript is deleted, there is
+  nothing to match.
 - **The parent can differ from `claude/statusline.sh`.** That script goes by
   copied session ids, which after a `/clear`, or in a `/fork` of a
   `/branch`, belong to an older session.

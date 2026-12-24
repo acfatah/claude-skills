@@ -98,8 +98,8 @@ const togglePane = async ($: EngineInterface) => {
   void scan($)
 }
 
-// Finds every session made by /branch or /fork. A failure leaves none, so no
-// second line draws rather than a wrong one.
+// Finds every session made by /branch, /fork or --fork-session. A failure
+// leaves none, so no second line draws rather than a wrong one.
 const scan = async ($: EngineInterface, everyMs = 0) => {
   const now = await $.clock.now()
   if (everyMs > 0 && now - scannedAt < everyMs) return
@@ -203,8 +203,9 @@ export const register: Register = (on, options) => {
   })
 
   on('session.start', async ($, e, next) => {
+    // Not NAME: /session-forks is the skill that lists every fork.
     await $.command.register({
-      name: NAME,
+      name: 'session-line',
       description: 'Session line above the prompt: turn it on or off (on|off)',
     })
     if (isEnabled) {
@@ -242,10 +243,10 @@ export const register: Register = (on, options) => {
     return result
   })
 
-  on('command.run', { command: NAME }, async ($, e) => {
+  on('command.run', { command: 'session-line' }, async ($, e) => {
     const arg = (e.args ?? '').trim().toLowerCase()
-    if (arg === '') return { text: `Session line: ${isEnabled ? 'on' : 'off'}. Usage: /${NAME} on|off` }
-    if (arg !== 'on' && arg !== 'off') return { text: `Usage: /${NAME} on|off` }
+    if (arg === '') return { text: `Session line: ${isEnabled ? 'on' : 'off'}. Usage: /session-line on|off` }
+    if (arg !== 'on' && arg !== 'off') return { text: 'Usage: /session-line on|off' }
 
     const { deny } = await $.config.set({ key: `${NAME}.enabled`, value: arg === 'on' })
 

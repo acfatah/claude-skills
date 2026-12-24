@@ -9,9 +9,10 @@
 #
 # <dir> is the folder of the current transcript, as Claude Code names it
 # under ~/.claude/projects. A null pid means no other process has that
-# session open. `family` lists every copy made by /branch or /fork, and
-# every session one was made from, in all projects. The transcript and
-# sessions/<pid>.json formats are undocumented.
+# session open. `family` lists every copy made by /branch, /fork or
+# --fork-session, and every session one was made from, in all projects. The
+# transcript, sessions/<pid>.json and jobs/<id>/state.json formats are
+# undocumented.
 #
 # Written with Claude Opus 5.6 (Claude Code), 2026-12-24.
 set -u
@@ -64,7 +65,7 @@ grep_files() {
 }
 
 family() {
-  local current=$1 file id parent upto uuid from line cand cand_from cand_time
+  local current=$1 file id parent upto uuid from line cand cand_from cand_time via cleared
   # Not local: the trap runs after this function has returned.
   tmp=$(mktemp -d) || exit 1
   trap 'rm -rf "$tmp"' EXIT
@@ -80,11 +81,52 @@ family() {
   grep_files "$tmp/all" -lF '"forkedFrom":{"sessionId":"' >"$tmp/branches"
   grep_files "$tmp/all" -lE "$notice" >"$tmp/forks"
 
-  # A /fork copy names no parent id. Its messages keep their uuid, so the
-  # parent is the session that has the last copied one too. Do not use the
+  # "<id> <parent> <kind>" for each copy.
+  : >"$tmp/copies"
+  is_known() { grep -q -- "^$(basename "$1" .jsonl) " "$tmp/copies"; }
+
+  # A background session's state file names the parent of a /fork copy, while
+  # `claude agents` still lists it.
+  while read -r id parent; do
+    grep -q -F -- "/$id.jsonl" "$tmp/all" && echo "$id $parent fork"
+  done < <(cat "$config"/jobs/*/state.json 2>/dev/null \
+    | jq -r 'select(.sessionId and .forkParentSessionId)
+        | "\(.sessionId) \(.forkParentSessionId)"' 2>/dev/null) >>"$tmp/copies"
+
+  # "<file> <via> <parent> <cleared>" from the latest derived-from record of
+  # each transcript. Its last copy entry is the parent: `background` for
+  # /fork, else `fork` or `branch`.
+  grep_files "$tmp/all" -HE '^\{"type":"derived-from"' \
+    | awk '{ i = index($0, ".jsonl:"); f = substr($0, 1, i + 5); last[f] = substr($0, i + 7) }
+        END { for (f in last) print f "\t" last[f] }' \
+    | jq -Rr 'split("\t") as [$file, $record] | ($record | fromjson? | .sessions // []) as $from
+        | ([$from[] | select(.via | IN("fork", "branch", "background"))] | last // empty)
+        | "\($file) \(.via) \(.id) \(any($from[]; .via == "clear"))"' >"$tmp/derived"
+  while read -r file via parent cleared; do
+    is_known "$file" && continue
+    if grep -qxF -- "$file" "$tmp/forks"; then
+      [ "$via" = background ] && echo "$(basename "$file" .jsonl) $parent fork" >>"$tmp/copies"
+      continue
+    fi
+    grep -qxF -- "$file" "$tmp/branches" && continue
+    # A session started with /clear inherits the record, so a copy must hold
+    # a message of its parent, or have no /clear when the parent is gone.
+    cand=$(grep -m1 -F -- "/$parent.jsonl" "$tmp/all")
+    if [ -n "$cand" ]; then
+      jq -r 'select(has("parentUuid")) | .uuid // empty | "\"uuid\":\"\(.)\""' "$file" 2>/dev/null >"$tmp/own"
+      [ -s "$tmp/own" ] && grep -qF -f "$tmp/own" -- "$cand" || continue
+    elif [ "$cleared" = true ]; then
+      continue
+    fi
+    echo "$(basename "$file" .jsonl) $parent branch" >>"$tmp/copies"
+  done <"$tmp/derived"
+
+  # Older /fork copies name no parent id. Their messages keep their uuid, so
+  # the parent is the session that has the last copied one too. Do not use the
   # copied session_id values: after a /clear they name an older session.
   : >"$tmp/last"
   while IFS= read -r file; do
+    is_known "$file" && continue
     line=$(grep -E -m1 -- "$notice" "$file")
     upto=$(grep -oE 'conversation up to [0-9TZ:.-]+' <<<"$line" | cut -d' ' -f4)
     [ -n "$upto" ] || continue
@@ -101,8 +143,6 @@ family() {
     grep_files "$tmp/all" -HoF -f "$tmp/uuids" | sort -u >"$tmp/holders"
   fi
 
-  # "<id> <parent> <kind>" for each copy.
-  : >"$tmp/copies"
   while IFS=$'\t' read -r file _ uuid from; do
     parent=''
     while IFS= read -r cand; do
@@ -127,6 +167,7 @@ family() {
   # /fork copy of a branch keeps those stamps, so it is not read as one.
   while IFS= read -r file; do
     grep -qxF -- "$file" "$tmp/forks" && continue
+    is_known "$file" && continue
     parent=$(grep -oE -m1 '"forkedFrom":\{"sessionId":"[0-9a-f-]{36}"' -- "$file" | head -1 | cut -d'"' -f6)
     [ -n "$parent" ] && echo "$(basename "$file" .jsonl) $parent branch"
   done <"$tmp/branches" >>"$tmp/copies"

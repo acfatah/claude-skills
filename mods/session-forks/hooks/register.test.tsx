@@ -33,7 +33,7 @@ const engine = (on: On, { tui = 'fullscreen', copy = { isCopied: true }, env = {
   const seen = { copied: [] as string[], toasts: [] as string[], set: [] as unknown[], loaded: [] as unknown[], checked: [] as string[][], panes: [] as string[] }
   mock.env(on, env)
   const clock = mock.clock(on)
-  on('command.register', () => ({ value: { command: 'session-forks' } }))
+  on('command.register', () => ({ value: { command: 'session-line' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   let asked = 0
   on('session.id', () => {
@@ -220,9 +220,9 @@ test('other surfaces get no row', LOADED, async ($, on) => {
 
 test('the command writes the /config value', LOADED, async ($, on) => {
   const { seen } = engine(on)
-  await $.command.run({ command: 'session-forks', args: 'off', ...RUN })
+  await $.command.run({ command: 'session-line', args: 'off', ...RUN })
   expect(seen.set).toEqual([['session-forks.enabled', false]])
-  expect((await $.command.run({ command: 'session-forks', args: 'maybe', ...RUN })).text).toMatch(/Usage/)
+  expect((await $.command.run({ command: 'session-line', args: 'maybe', ...RUN })).text).toMatch(/Usage/)
   expect(seen.set.length).toBe(1)
 })
 
