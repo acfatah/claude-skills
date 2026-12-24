@@ -1,0 +1,36 @@
+// Text of the session line. No engine imports, so a test can run it alone.
+
+export const COPY = '⧉'
+export const COPIED = '✓'
+
+export type Usage = { tokens?: number; window: number; percent?: number }
+
+// Shortens a token count: 84213 -> 84k, 1000000 -> 1M. Same as `k` in
+// claude/statusline.sh.
+export const k = (n: number): string => {
+  if (n >= 1_000_000) return `${Math.floor((n / 1_000_000) * 10) / 10}M`
+  if (n >= 1_000) return `${Math.floor(n / 1_000)}k`
+
+  return String(n)
+}
+
+// The counts are absent before the first response and after a compaction.
+export const usageText = (u: Usage): string =>
+  `${k(u.tokens ?? 0)}/${k(u.window)} (${Math.floor(u.percent ?? 0)}%)`
+
+export const shortId = (id: string): string => id.slice(0, 8)
+
+// The id as drawn: whole when the row has room for it beside `rest`, the
+// text after the id and its copy icon.
+export const fitId = (id: string, rest: string, columns: number, before = ''): string =>
+  before.length + id.length + ` ${COPY} `.length + rest.length <= columns ? id : shortId(id)
+
+// Whether the terminal draws the fullscreen layout, the only one with a
+// mouse: CLAUDE_CODE_NO_FLICKER decides, else the `tui` setting.
+export const isFullscreen = (tui: unknown, noFlicker: string | undefined): boolean => {
+  const flag = (noFlicker ?? '').trim().toLowerCase()
+  if (['1', 'true', 'yes', 'on'].includes(flag)) return true
+  if (['0', 'false', 'no', 'off'].includes(flag)) return false
+
+  return tui === 'fullscreen'
+}

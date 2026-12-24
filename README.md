@@ -75,6 +75,7 @@ interface, such as how replies are drawn, not skills.
 | Mod | Description |
 |---|---|
 | [reply-style](mods/reply-style) | Redraw parts of terminal replies in glow's style, each switchable with `/reply-style`: tables get one rule under the header, `│` between columns, no outer box or rules between rows, and inline code in red on grey, for about 25-33% fewer rows per table; bullet lists use `•`, with nested items indented and wrapped lines aligned; headings get glow's `█`, `▌` and `│` prefixes and a dim rule under `##`, like the table rules; `---` rules are drawn dim; prose wraps at 75 columns while code and tables keep the full width, with lines wrapped by hand joined first so no word is left alone on a line; ASCII diagrams in a ```` ```diagram ```` fence are redrawn with Unicode lines and arrows, with UML triangles, diamonds and dashed lines from the unicode-diagrams tokens. |
+| [session-forks](mods/session-forks) | Draw the session id, process id and context usage above the prompt, with an icon that copies the full id, in place of the configured status line, which accepts no buttons. On by default; switch it in `/config` or with `/session-forks on` and `off`, in every open session at once. |
 
 The skills CLI does not install mods. Clone the repo and start Claude Code
 with `claude --plugin-dir <clone>/mods/<name>`; each mod's README has the
@@ -162,6 +163,7 @@ mods/
     |   └── plugin.json  mod manifest; its `version` is the mod's version
     ├── hooks/       hooks module, its tests, and the code it uses
     ├── bench/       optional - benchmarks, run with Bun
+    ├── scripts/     optional - scripts the hooks module runs
     └── README.md    install, usage, and checks
 skills/
 └── <skill-name>/
