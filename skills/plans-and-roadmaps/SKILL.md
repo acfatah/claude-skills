@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.25.0
+# Plans and Roadmaps v1.26.0
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -1151,8 +1151,9 @@ End it with: `Run /roadmap-progress <topic> for one roadmap's outline.`
 - **Last outcome:** the latest `### Phase N outcome`, in one line. Write
   `as planned` when it says `None.`; skip the line before Phase 1 ends.
 - **Waiting on me:** only when something needs the user: blocked steps
-  with their question, a broken phase link, or a `> Roadmap: after
-  approval …` line still in `roadmap.md` (the copy step never finished).
+  with their question, a broken phase link, an idle phase link, or a
+  `> Roadmap: after approval …` line still in `roadmap.md` (the copy step
+  never finished).
 - **Next:** the prompt to paste, with the roadmap's absolute path:
   - **Current phase has a plan with open steps:**
     `"Continue phase N of <path>."`
@@ -1164,3 +1165,9 @@ End it with: `Run /roadmap-progress <topic> for one roadmap's outline.`
   (`test -L`) whose target is gone (`test -e` fails) lost its plan-mode
   file to cleanup. Show only `**Phase N/M**`, say the link is broken, and
   never count its steps as zero.
+- **Idle phase link:** a phase link that still resolves, but whose own
+  modified time or its target's is more than 20 days old, the limit in
+  Check the link first. Read both dates with `ls -ld <link>` and
+  `ls -ldL <link>`. Name the link, its older date, and that continuing
+  the phase freezes it before cleanup deletes the plan. Never freeze it
+  from the outline.
