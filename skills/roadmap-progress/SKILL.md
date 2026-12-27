@@ -6,7 +6,7 @@ disable-model-invocation: true
 allowed-tools: Read, Bash(git worktree list:*), Bash(git branch --show-current), Bash(ls *), Bash(test -e *), Bash(test -L *)
 ---
 
-# Roadmap Progress v1.0.0
+# Roadmap Progress v1.0.1
 
 Outline where a roadmap stands. Arguments: "$ARGUMENTS"
 
@@ -38,7 +38,8 @@ The outline changes nothing.
 - **Do not** stamp, edit, link, copy or move plan files, or refresh the
   roadmap's `updated` time.
 - **Do not** freeze an idle phase link, even when Check the link first
-  would. Name it under "Waiting on me" instead.
+  would. Report it as the Roadmap progress section's Idle phase link
+  rule says.
 - **Do not** run tests, builds or git commands beyond those in
   `allowed-tools`.
 

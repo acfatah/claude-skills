@@ -14,8 +14,8 @@ paste for the next phase. It is read-only, and it takes its rules from
   counted from the live headings of `roadmap.md` and the current phase
   plan.
 - **Shows the last phase outcome** in one line, and a "Waiting on me" line
-  for blocked steps, broken phase links, or a roadmap whose copy step
-  never finished.
+  for blocked steps, broken phase links, phase links idle for more than
+  20 days, or a roadmap whose copy step never finished.
 - **Ends with the prompt to paste:** "Continue phase N of …", "Plan phase
   N of …" for a fresh plan-mode session, or the move to `completed/` once
   every phase is stamped. The path is absolute, so it works from any
