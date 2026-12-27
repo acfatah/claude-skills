@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/session-forks.ts)
 ---
 
-# Session Forks v1.0.0
+# Session Forks v1.0.1
 
 The bundled script has already run. Its output:
 
@@ -21,8 +21,10 @@ The bundled script has already run. Its output:
 2. **Add this legend** under the block, and nothing else:
    `here` is this session, `open` is open in a terminal or editor, `bg` is
    running in the background, and no mark means closed. To open one, run
-   `claude --resume <id>` from the folder shown above it.
+   `claude --resume <id>` from its folder: the `in` line under it, or its
+   parent's folder when it has no such line. The first session of a tree
+   uses the folder at the top.
 
-If the output is an error instead of a list, show the error. When `bun` is
-missing, say the skill needs Bun, from <https://bun.sh>. Do not build the
-list by hand.
+If the output is not a list of sessions, such as `No forked sessions found.`
+or a notice that the command did not run, show it without the legend. Do not
+build the list by hand.
