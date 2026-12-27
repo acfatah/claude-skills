@@ -5,7 +5,7 @@ argument-hint: "[what the next session is for] [--to <path>]"
 disable-model-invocation: true
 ---
 
-# Handoff v1.1.0
+# Handoff v1.1.1
 
 Write one document that lets a fresh session, with none of this
 conversation, continue the work. Arguments: "$ARGUMENTS"
@@ -20,8 +20,8 @@ conversation, continue the work. Arguments: "$ARGUMENTS"
   "save it to ~/notes", count too. A path that is only part of the
   purpose, such as "update the client in ../web", does not.
 - **An existing handoff to continue from,** such as "continue from
-  tmp/handoff-api_client.md": write no new handoff and ask nothing; go to
-  Picking one up.
+  tmp/handoff-api_client.md": write no new handoff, skip the purpose and
+  save-location questions, and go to Picking one up.
 
 ## When another tool fits better
 
@@ -73,8 +73,9 @@ for the next run.
   other users of the machine can read that folder.
 - **Copied files:** name each one `handoff-<topic>-<name>.<ext>`, and give
   it the same ignore or `chmod 600` step as the handoff.
-- **Their own path: change no ignore rule.** When it is inside a git repo
-  and not ignored, say that git will list it as untracked.
+- **Any other path: change no ignore rule.** When it is inside a git repo
+  and not ignored, say that git will list it as untracked. A given path
+  inside the project tmp or OS tmp follows that folder's rule above instead.
 - **Write refused,** such as a path in the main checkout from a worktree
   session: say so and ask for another path. Never work around it.
 - **In plan mode:** only the plan file can be written. Say so and stop,
@@ -185,8 +186,8 @@ This applies when the user types `/handoff` with an existing handoff to
 continue from, or asks a session with this skill loaded to continue from
 one. The first prompt covers a session without it.
 
-1. **Check** the State and Assumed sections against the repo, and report
-   what changed before acting.
+1. **Check** State, Assumed, and any Verified finding the Next step relies
+   on against the current state, and report what changed before acting.
 2. **Work** from the Next step.
 3. **Offer to delete the file** once its work is done, or once a plan
    holds its content. Delete it only when the user agrees.

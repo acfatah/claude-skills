@@ -128,7 +128,8 @@ Gotchas:
 - **Pick another place than the project's `tmp/` in a worktree** you will
   remove soon, because the file goes with the worktree.
 - **Your own path can show up in `git status`,** because Claude changes no
-  ignore rule there. It tells you when that happens.
+  ignore rule there, unless it is inside the project's `tmp/`. It tells you
+  when that happens.
 - **Delete it when it is used up.** The skill never cleans up by itself; a
   session with it loaded offers to delete the file.
 
