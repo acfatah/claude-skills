@@ -569,6 +569,8 @@ already has it.
 - **Roadmaps:** record the launch directory under `## Decisions`, so
   every phase session starts there.
 - **Do not claim** the tool is loaded in the current session.
+- **Any other handoff,** where no such tool is missing, is the `handoff`
+  skill's. The user types `/handoff`, which asks where to save it.
 
 ## Progress marking
 
