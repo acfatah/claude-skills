@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.26.6
+# Plans and Roadmaps v1.26.7
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -784,8 +784,9 @@ first:
 - **Threshold:** 20 days leaves margin under the default
   `cleanupPeriodDays` of 30. If the user's setting is known to differ,
   freeze at two thirds of it. Do not parse settings files to find out.
-- **Skip both checks** for a link whose target is inside the repo: an
-  in-repo `plansDirectory` is never cleaned up.
+- **Skip the age check** for a link whose target is inside the repo: an
+  in-repo `plansDirectory` is never cleaned up. Still check for a broken
+  link, since the user may have pruned the file.
 
 ## Commit message in plans
 
