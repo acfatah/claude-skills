@@ -146,10 +146,16 @@ Update installed skills:
 bunx skills update -g
 ```
 
+To set up a whole machine from a clone instead, including `CLAUDE.md`, the
+status line, keybindings, settings and mods, start `claude` in the clone
+and say "set up this machine". Claude follows
+[`SETUP.md`](SETUP.md).
+
 ## Layout
 
 ```
 CLAUDE.md            rules for Claude when working in this repo
+SETUP.md             runbook Claude follows to set up a new machine
 claude/
 ├── CLAUDE.md        global Claude Code instructions (see below)
 ├── keybindings.json custom keyboard shortcuts (see below)
@@ -314,7 +320,8 @@ ln -sfn "$PWD/claude/keybindings.json" ~/.claude/keybindings.json
 ```
 
 This replaces any existing `~/.claude/keybindings.json`, so back that up
-first. Restart Claude Code to load it.
+first. Claude Code applies later changes to the file without a restart; if
+the new link has no effect, restart it.
 
 - **Gotcha:** the bindings work only in the fullscreen layout, set with
   the `tui` setting under Recommended settings. In the default
@@ -326,8 +333,9 @@ first. Restart Claude Code to load it.
 
 ## Recommended settings
 
-Apply these by hand in `~/.claude/settings.json`. Add each key inside the
-existing top-level object; do not paste a second `{}` block.
+[`SETUP.md`](SETUP.md) has Claude merge these for you, with the mods' paths.
+To apply them by hand, edit `~/.claude/settings.json`: add each key inside
+the existing top-level object, and do not paste a second `{}` block.
 
 ```json
 {
