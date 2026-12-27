@@ -3,7 +3,7 @@ name: session-sync
 description: "Keep several Claude sessions on one branch or PR in sync, and recap from the repo, not the transcript, after a break: forks on sub-branches, a shared sessions file, and a sync step before acting. Load when forking a session, starting a second session on the same branch or PR, resuming after a break, merging a fork back, or when the user says \"sync\", \"catch up\", \"what changed\", \"outline progress\", or \"merge the fork back\"."
 ---
 
-# Session Sync v1.5.1
+# Session Sync v1.5.2
 
 A session's context is private and goes stale as soon as another session,
 or the user, changes the repo. Do not sync memories, which load only at
@@ -361,7 +361,9 @@ When a sub-branch's piece is done:
    session's sub-branch.
 
 **On conflict, stop and ask.** Never resolve a conflict in another
-session's owned paths. Offer `git merge --abort` to undo the attempt.
+session's owned paths. Offer the command that undoes the attempt:
+`git merge --abort` for Merge, `git rebase --abort` for Rebase, and
+`git reset --merge` for Squash, which leaves no merge to abort.
 
 ## End-of-session handoff
 

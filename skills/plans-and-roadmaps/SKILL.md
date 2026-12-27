@@ -3,12 +3,17 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.26.1
+# Plans and Roadmaps v1.26.8
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
 against. Do not commit them unless asked. Bugs and ideas found while planning
 or executing a plan go to the `issue-tracker` skill, not into the plan.
+
+**After the conversation is compacted,** load this skill again before the
+next step, stamp, phase stop or plan move. Compaction can keep only the
+start of a long skill, which drops Progress marking and the sections after
+it.
 
 ## Plan file location
 
@@ -461,9 +466,10 @@ the round trip in Main-checkout writes.
   `ExitWorktree` or the exit prompt. After the merge, `post-merge-cleanup`
   removes it, built-in or not. It then notes the removal at the end of
   the `> **Worktree:**` line of each untracked plan in the main checkout
-  that names it, as `Worktree removed <time> after PR #<n> merged.`
-  A plan whose line says so has no worktree to enter; never recreate it
-  from that line.
+  that names it: a sentence that starts `Worktree removed <time>` and
+  gives the reason, such as `after PR #<n> merged.` A plan whose line has
+  that sentence, whatever the reason, has no worktree to enter; never
+  recreate it from that line.
 
 ## Background forks
 
@@ -778,8 +784,9 @@ first:
 - **Threshold:** 20 days leaves margin under the default
   `cleanupPeriodDays` of 30. If the user's setting is known to differ,
   freeze at two thirds of it. Do not parse settings files to find out.
-- **Skip both checks** for a link whose target is inside the repo: an
-  in-repo `plansDirectory` is never cleaned up.
+- **Skip the age check** for a link whose target is inside the repo: an
+  in-repo `plansDirectory` is never cleaned up. Still check for a broken
+  link, since the user may have pruned the file.
 
 ## Commit message in plans
 
@@ -932,7 +939,10 @@ a context clear.
    - **Check its files** with `git diff --name-only <wave base> wave/<slug>-<N.M>`.
      A file outside its `Files:` line is a hard gap.
    - **Bring it in** with `git merge --squash wave/<slug>-<N.M>`. A
-     conflict is a hard gap: `git merge --abort` and stop.
+     conflict is a hard gap: run `git reset --merge` and stop.
+     `git merge --abort` fails here, because a squash merge records no
+     `MERGE_HEAD`. If git refuses to start the merge, there is nothing to
+     undo: stop without the reset, which would drop staged changes.
    - **Add its shared-file edits,** run the checks, and commit with the
      step's message, following `auto-commit`'s Before each commit.
    - **Stamp the step.**
@@ -1076,11 +1086,10 @@ into `<topic>/roadmap.md`, never over an existing file or link:
    Later edits, such as a revised commit message, go to the copy.
 4. Stop, show the phase's commit message, and wait, per Phased plans. In
    Auto-commit run mode, commit the phase with its message first, then
-   stop. In Auto-PR run mode, commit, write the outcome, push and open or
-   update the PR (see the `auto-pr` skill), then stop. When that push
-   created the upstream, drop `, to create` from the run-mode line in the
-   phase plan and in the roadmap's Decisions. Never plan or start the next
-   phase.
+   stop. In Auto-PR run mode, commit, push and open or update the PR (see
+   the `auto-pr` skill), then stop. When that push created the upstream,
+   drop `, to create` from the run-mode line in the phase plan and in the
+   roadmap's Decisions. Never plan or start the next phase.
 
 Phase plans stay in `<topic>/`, as real files, until the whole roadmap is
 complete.
@@ -1147,9 +1156,11 @@ End it with: `Run /roadmap-progress <topic> for one roadmap's outline.`
   line: count phases from `roadmap.md`'s `## Phase` headings and steps
   from the current phase plan's `### Step` headings, from the live
   files, leaving dropped (struck-through) items out.
-- **One line per phase:** `✅` stamped, `⛔` has a blocked step, `⏩` the
-  current phase, `⬜` not started. Add the step count for a phase with a
-  phase plan, or `not planned yet` for one without.
+- **One line per phase:** `✅` stamped, `⏩` the current phase, `⛔` any
+  other phase with a blocked step, `⬜` not started. A current phase with
+  a blocked step keeps `⏩`; its count names the blocked steps. Add the
+  step count for a phase with a phase plan, or `not planned yet` for one
+  without.
 - **Last outcome:** the latest `### Phase N outcome`, in one line. Write
   `as planned` when it says `None.`; skip the line before Phase 1 ends.
 - **Waiting on me:** only when something needs the user: blocked steps
