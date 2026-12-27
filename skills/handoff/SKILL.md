@@ -1,55 +1,85 @@
 ---
 name: handoff
-description: Write a handoff document from this conversation for another Claude session to pick up - saved git-ignored in the main checkout's .claude/handoffs/, with verified and assumed findings kept apart, and the launch command and first prompt to paste
-argument-hint: "[what the next session is for]"
+description: Write a handoff document from this conversation for another Claude session to pick up - saved where you choose (project tmp, OS tmp or your own path), with verified and assumed findings kept apart, and the launch command and first prompt to paste
+argument-hint: "[what the next session is for] [--to <path>]"
 disable-model-invocation: true
 ---
 
-# Handoff v1.0.0
+# Handoff v1.1.0
 
 Write one document that lets a fresh session, with none of this
-conversation, continue the work. What the next session is for:
-"$ARGUMENTS"
+conversation, continue the work. Arguments: "$ARGUMENTS"
 
 ## Arguments
 
-- **Purpose:** free text. Keep what bears on it, and leave the rest out.
-- **Empty:** use the open next step of this conversation, and say which
+- **Purpose:** free text saying what the next session is for. Keep what
+  bears on it, and leave the rest out.
+- **No purpose:** use the open next step of this conversation, and say which
   purpose you picked. Ask only when several unrelated threads are open.
+- **`--to <path>`:** where to save it. Plain words that say so, such as
+  "save it to ~/notes", count too. A path that is only part of the
+  purpose, such as "update the client in ../web", does not.
+- **An existing handoff to continue from,** such as "continue from
+  tmp/handoff-api_client.md": write no new handoff and ask nothing; go to
+  Picking one up.
 
 ## When another tool fits better
 
-Say so in one line, then write the handoff anyway unless the user stops
-you; typing `/handoff` is the request.
+In the first two cases, say so in one line, then write the handoff anyway
+unless the user stops you; typing `/handoff` is the request. In the third,
+say so and write no handoff here.
 
 - **Same task, same directory, only the context is full:** `/compact`.
 - **Pausing, or several sessions on one branch or PR:** the
   `session-sync` skill's sessions file.
 - **The next session must plan with a tool this one lacks:** the
-  `plans-and-roadmaps` skill's planning brief. It uses the same folder;
-  follow that skill's steps instead of these.
+  `plans-and-roadmaps` skill's planning brief. Follow that skill's steps instead
+  of these.
+
+## Where to save
+
+**Path given:** use it, and do not ask. Otherwise ask with
+AskUserQuestion, before writing, in the same call as the purpose question
+when there is one:
+
+- **Question:** "Where should I save the handoff? Pick Other to type your
+  own path."
+- **Project tmp (Recommended):** `<root>/tmp/`, with `<root>` from
+  `git rev-parse --show-toplevel`, or the current directory outside a git
+  repo. Easy to find, and kept with the project.
+- **OS tmp:** `${TMPDIR:-/tmp}/`. Outside every project, so it suits work
+  that crosses projects. It can be cleared by a reboot.
+- **Their own path** is the "Other" answer the tool adds by itself; do not
+  add an option for it.
+
+Show the resolved absolute path in each option's description. If the
+question is dismissed, write nothing and say so. Never remember the answer
+for the next run.
 
 ## File
 
-- **Path:** `<main>/.claude/handoffs/<topic>.md`, with `<topic>` a short
-  snake_case name for the purpose. `<main>` is the path on the first
-  `worktree` line of `git worktree list --porcelain`. A file in a linked
-  worktree would be lost when that worktree is removed.
-- **Outside a git repo:** use `.claude/handoffs/` in the current
-  directory, and skip the ignore step.
-- **Ignore it first.** Unless `git check-ignore -q .claude/handoffs/`
-  succeeds, append `.claude/handoffs/` to
-  `git rev-parse --git-path info/exclude`, not the tracked `.gitignore`.
+- **Name:** `handoff-<topic>.md`, with `<topic>` a short snake_case name
+  for the purpose. A given path that ends in `.md` is the file itself; any
+  other given path is a folder. Expand `~`, and create a missing folder.
 - **Name taken:** read the existing file. Update it when it is this
-  conversation's own handoff; otherwise pick another name. Never
-  overwrite another session's handoff.
-- **From a worktree session:** writes to `<main>` are refused there. Make
-  the round trip in the `session-sync` skill's "Writing it from a
-  worktree": `ExitWorktree action=keep`, write, then
-  `EnterWorktree path=<wt>` back. If the exit or the write fails, print
-  the document in chat for the user to save, and say it was not written.
-- **In plan mode:** only the plan file can be written. Say so and stop;
-  the user runs `/handoff` again after leaving plan mode.
+  conversation's own handoff; otherwise pick another name. When the user
+  gave that exact file and it is not this conversation's own, ask before
+  replacing it.
+- **Project tmp: ignore it first.** In a git repo, unless
+  `git check-ignore -q <file>` succeeds, append `/tmp/handoff-*` to
+  `git rev-parse --git-path info/exclude`, not the tracked `.gitignore`.
+  Ignore only that pattern, since a repo may track other files in `tmp/`.
+- **OS tmp: make it private.** Run `chmod 600 <file>` after writing, since
+  other users of the machine can read that folder.
+- **Copied files:** name each one `handoff-<topic>-<name>.<ext>`, and give
+  it the same ignore or `chmod 600` step as the handoff.
+- **Their own path: change no ignore rule.** When it is inside a git repo
+  and not ignored, say that git will list it as untracked.
+- **Write refused,** such as a path in the main checkout from a worktree
+  session: say so and ask for another path. Never work around it.
+- **In plan mode:** only the plan file can be written. Say so and stop,
+  before asking for a path; the user runs `/handoff` again after leaving
+  plan mode.
 
 ## Before writing
 
@@ -112,9 +142,11 @@ The exact first action, then the command that verifies it.
   choice was made or what already failed.
 - **Link, never copy.** Plans, issues, commits, diffs and docs go in by
   path, id or URL. Two copies drift apart.
-- **Only durable paths.** The scratchpad and temp folders are not kept.
-  Move what the next session needs next to the handoff, or put the content
-  in the document.
+- **Only reachable paths.** The session scratchpad is not kept. Copy what
+  the next session needs next to the handoff, named as Copied files under
+  File says, or put the content in the document.
+- **Absolute paths.** The next session may start in another project, where
+  a relative path points somewhere else.
 - **Uncommitted work stays put.** Name the checkout that holds it, since
   another worktree cannot see it. Never commit or stash it for a handoff.
 - **Redact** keys, tokens, passwords and personal data. Name where a
@@ -131,10 +163,15 @@ and fix what it could not follow. Then reply with:
 1. **The path,** absolute.
 2. **The launch command,** on one line, only when the next session starts
    in another directory: `cd <dir> && claude`, with `--add-dir <path>`
-   for each other directory it edits.
+   for each other directory it edits. When the handoff sits outside that
+   directory, add its folder too, except when that folder is the whole OS
+   temp directory.
 3. **The first prompt,** in a fenced block:
    `Read <absolute path>, check its claims against the current state, then continue from its Next step.`
-4. **What to look at,** when Assumed is not empty: the user may know the
+4. **How long it lasts:** OS tmp can be cleared by a reboot or a cleanup;
+   a project tmp in a linked worktree goes when the worktree is removed.
+   Say the one that applies.
+5. **What to look at,** when Assumed is not empty: the user may know the
    answers.
 
 Give the path, never the document's text inside a shell command:
@@ -144,8 +181,9 @@ This session goes on as before. Do not launch the next session yourself.
 
 ## Picking one up
 
-This applies when the user asks a session with this skill loaded to
-continue from a handoff. The first prompt covers a session without it.
+This applies when the user types `/handoff` with an existing handoff to
+continue from, or asks a session with this skill loaded to continue from
+one. The first prompt covers a session without it.
 
 1. **Check** the State and Assumed sections against the repo, and report
    what changed before acting.
