@@ -8,8 +8,9 @@ paste for the next phase. It is read-only, and it takes its rules from
 
 ## What it is
 
-- **One line per phase:** `✅` stamped, `⛔` has a blocked step, `⏩` the
-  current phase, `⬜` not started, with a step count or `not planned yet`.
+- **One line per phase:** `✅` stamped, `⏩` the current phase, `⛔` any
+  other phase with a blocked step, `⬜` not started, with a step count or
+  `not planned yet`. The current phase keeps `⏩` even with a blocked step.
 - **Opens with the progress line,** such as **Phase 2/4 · Step 3/5**,
   counted from the live headings of `roadmap.md` and the current phase
   plan.

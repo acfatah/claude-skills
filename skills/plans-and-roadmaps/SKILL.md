@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.26.4
+# Plans and Roadmaps v1.26.5
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -1150,9 +1150,11 @@ End it with: `Run /roadmap-progress <topic> for one roadmap's outline.`
   line: count phases from `roadmap.md`'s `## Phase` headings and steps
   from the current phase plan's `### Step` headings, from the live
   files, leaving dropped (struck-through) items out.
-- **One line per phase:** `✅` stamped, `⛔` has a blocked step, `⏩` the
-  current phase, `⬜` not started. Add the step count for a phase with a
-  phase plan, or `not planned yet` for one without.
+- **One line per phase:** `✅` stamped, `⏩` the current phase, `⛔` any
+  other phase with a blocked step, `⬜` not started. A current phase with
+  a blocked step keeps `⏩`; its count names the blocked steps. Add the
+  step count for a phase with a phase plan, or `not planned yet` for one
+  without.
 - **Last outcome:** the latest `### Phase N outcome`, in one line. Write
   `as planned` when it says `None.`; skip the line before Phase 1 ends.
 - **Waiting on me:** only when something needs the user: blocked steps
