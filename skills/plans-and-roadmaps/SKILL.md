@@ -3,7 +3,7 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.26.1
+# Plans and Roadmaps v1.26.2
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
@@ -932,7 +932,10 @@ a context clear.
    - **Check its files** with `git diff --name-only <wave base> wave/<slug>-<N.M>`.
      A file outside its `Files:` line is a hard gap.
    - **Bring it in** with `git merge --squash wave/<slug>-<N.M>`. A
-     conflict is a hard gap: `git merge --abort` and stop.
+     conflict is a hard gap: run `git reset --merge` and stop.
+     `git merge --abort` fails here, because a squash merge records no
+     `MERGE_HEAD`. If git refuses to start the merge, there is nothing to
+     undo: stop without the reset, which would drop staged changes.
    - **Add its shared-file edits,** run the checks, and commit with the
      step's message, following `auto-commit`'s Before each commit.
    - **Stamp the step.**
