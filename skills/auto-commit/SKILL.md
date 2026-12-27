@@ -3,7 +3,7 @@ name: auto-commit
 description: "Opt-in Auto-commit mode: ask once, then commit each finished logical change with its suggested message and continue, stopping on gaps or failures. Load before approving or executing a plan, before a phased plan or roadmap phase, when the user asks for two or more distinct changes, or when the user says \"auto-commit\", \"unattended\", \"run it all\", \"commit as you go\", or \"don't stop between phases\"."
 ---
 
-# Auto-commit v1.9.1
+# Auto-commit v1.9.2
 
 By default Claude never commits unless asked: it finishes a logical change,
 suggests a commit message, and waits. That is **Pause** mode. **Auto-commit**
@@ -197,5 +197,5 @@ next request is back in Pause unless the user chooses Auto-commit again.
 ## Roadmaps
 
 Auto-commit never crosses sessions. In a roadmap phase it only replaces "stop
-and wait" with "commit the phase, write the outcome, then stop". Never plan
+and wait" with "write the outcome, commit the phase, then stop". Never plan
 or start the next phase; the user starts every session.
