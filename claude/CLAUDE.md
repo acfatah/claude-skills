@@ -137,7 +137,7 @@ What these terms mean:
 
 ## Drafts
 
-`drafts/` holds deliverables I read, such as PR summaries. Temporary
+`drafts/` holds deliverables I read, such as PR suggestions. Temporary
 working files go in the harness scratchpad. Existing `.scratch/`
 folders stay as they are. If the repo already tracks a `drafts/`
 directory, ask before using it.
@@ -146,7 +146,7 @@ Name every new file in `drafts/` with its creation date as a prefix:
 `drafts/<YYYYMMDD>-<topic>.md`, such as
 `drafts/20261026-production-readiness-review.md`. Use that name when
 first writing the file, and leave existing drafts as they are unless
-asked. Drafts whose name a skill fixes keep that name: PR summaries
+asked. Drafts whose name a skill fixes keep that name: PR suggestions
 keep `PR_SUMMARY-<task>.md` (see Pull Request below), and
 `handle-pr-comments` keeps `PR_COMMENTS-<n>.md`, which it resumes
 from.
@@ -226,7 +226,9 @@ repo's own convention or formatter config wins over this section.
 
 When asked to suggest a PR, load the `pr-summary` skill. Two rules
 hold even without it: write a comprehensive suggestion to
-`drafts/PR_SUMMARY-<task>.md`, and keep that file untracked.
+`drafts/PR_SUMMARY-<task>.md`, and keep that file untracked. A PR you
+open or update on GitHub gets no such file, because GitHub holds its
+text; the `auto-pr` skill has the exceptions.
 
 When asked to open a PR, load the `auto-pr` skill. To commit
 uncommitted work in a worktree and open a PR, I type `/open-pr`. With a

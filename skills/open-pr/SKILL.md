@@ -5,7 +5,7 @@ argument-hint: [topic] [--base <branch>] [--ready]
 disable-model-invocation: true
 ---
 
-# Open PR v1.1.0
+# Open PR v1.1.1
 
 Open a PR from a new worktree: carry the uncommitted changes there and
 commit them, or, when there are none, build the work agreed in this
@@ -14,8 +14,9 @@ conversation. Arguments: "$ARGUMENTS"
 ## Arguments
 
 - **Topic:** one plain word or kebab-case phrase, with no `/`. It names
-  the worktree, the branch and `drafts/PR_SUMMARY-<topic>.md`. When it is
-  empty, pick a short topic from the diff or the agreed work and say it.
+  the worktree and the branch, and `drafts/PR_SUMMARY-<topic>.md` when
+  the PR text does not reach GitHub. When it is empty, pick a short topic
+  from the diff or the agreed work and say it.
 - **`--base <branch>`:** the PR base. Default: the repo's default branch.
 - **`--ready`:** open the PR ready for review. Default: a draft.
 
@@ -188,7 +189,7 @@ fixing, and the stash entry stays as the backup.
 ### Step 8. Push and open the PR
 
 Load the `auto-pr` skill and follow its Opening a PR on request section,
-with this topic for the summary file and this base. The tree is clean
+with this topic and this base. The tree is clean
 now, so its uncommitted-changes question does not arise. `--ready` is the
 request for a ready PR; otherwise the PR is a draft.
 
@@ -265,7 +266,7 @@ the brief:
 1. **Verify:** every change in the brief is committed,
    `git status --short` is empty, and the commits since the start touch
    no file the work does not explain.
-2. **Open the PR** as Step 8 says. In the summary file, include the
+2. **Open the PR** as Step 8 says. In the PR description, include the
    brief's goal and its Assumed list, so the reviewer can compare the
    code with the intent.
 

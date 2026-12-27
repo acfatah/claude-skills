@@ -1,23 +1,25 @@
 ---
 name: pr-summary
-description: Write or update a PR summary draft, `drafts/PR_SUMMARY-<task>.md`: a PR title, a comprehensive description for reviewers, and the attribution line. Load when the user asks to suggest a PR, write a PR summary or description, or when `auto-pr` writes its summary file. Not for pushing, or for opening or editing a PR on GitHub.
+description: Write or update a PR summary draft, `drafts/PR_SUMMARY-<task>.md`: a PR title, a comprehensive description for reviewers, and the attribution line. Load when the user asks to suggest a PR, write a PR summary or description, or when `auto-pr` writes the text of a PR. Not for pushing, or for opening or editing a PR on GitHub.
 ---
 
-# PR Summary v1.2.2
+# PR Summary v1.3.0
 
-Write a PR suggestion to a draft file the user reads and pastes, or that
-`auto-pr` sends as the PR body. This skill only writes the file; it never
-talks to GitHub.
+Write a PR suggestion to a draft file the user reads and pastes, or write
+the text that `auto-pr` sends as the PR body. This skill only writes the
+file; it never talks to GitHub.
 
 ## File
 
-- **Path:** `drafts/PR_SUMMARY-<task>.md`.
+- **Path:** `drafts/PR_SUMMARY-<task>.md`, for a suggestion. Under
+  `auto-pr`, the file its section The PR text picks, usually a temporary
+  one, since GitHub then holds the text. The `drafts/` rules below apply
+  only to a file there.
 - **`<task>`** is the plan topic (the name of its `.claude/plans/<topic>.md`
   link), the roadmap topic, or a snake_case topic you choose when there is
   no plan.
 - **Update, never rename.** An existing file for the same task gets
-  updated in place. Under `auto-pr`, use the name its run-mode line or chat
-  statement recorded.
+  updated in place.
 - **Ignore `drafts/` first.** In a git repo, unless
   `git check-ignore -q drafts/` succeeds, append `drafts/` to
   `git rev-parse --git-path info/exclude`, not the tracked `.gitignore`.

@@ -3,15 +3,19 @@
 An [agent skill](https://skills.sh) that writes a PR suggestion to
 `drafts/PR_SUMMARY-<task>.md`: a PR title, a comprehensive description of
 every commit on the branch, written for reviewers, and the attribution line.
-You read it and paste it, or `auto-pr` sends it as the draft PR's body. It
-never talks to GitHub.
+You read it and paste it. When `auto-pr` opens or updates the PR, it uses
+this skill to write the text, but leaves no draft file. The skill never
+talks to GitHub.
 
 ## What it is
 
 - **Writes one draft file** per task, `drafts/PR_SUMMARY-<task>.md`, named
   after the plan or roadmap topic, or a snake_case topic it picks.
 - **Updates in place.** An existing file for the same task is updated,
-  never renamed; under `auto-pr` it uses the recorded name.
+  never renamed.
+- **No draft file for a PR on GitHub.** Under `auto-pr`, the text goes to a
+  temporary file; `drafts/` is used only when the text does not reach
+  GitHub, or when a draft file already exists.
 - **Keeps the file untracked.** It makes sure `drafts/` is ignored through
   `info/exclude` first, and never `git add`s the file.
 - **Reads the branch:** `git log` and `git diff --stat` against the base
@@ -71,7 +75,7 @@ ln -sfn "$PWD/skills/pr-summary" ~/.claude/skills/pr-summary
 - **By description match.** "Suggest a PR", "write a PR summary", "draft
   the PR description".
 - **From `auto-pr`.** At a clean finish, `auto-pr` loads it to write the
-  recorded summary file.
+  PR's title and body.
 - **By name, always.** `/pr-summary` or "use the pr-summary skill".
 - **What Claude asks back:** nothing, as a rule. It asks only when the
   repo already tracks a `drafts/` directory.
@@ -88,6 +92,8 @@ ln -sfn "$PWD/skills/pr-summary" ~/.claude/skills/pr-summary
 
 Gotchas:
 
+- **The draft file goes away once `auto-pr` sends it.** It is deleted when
+  GitHub shows the same text; read the PR instead.
 - **Chat style does not apply.** The summary is for reviewers, so it is
   comprehensive, not brief.
 - **Uncommitted changes are left out** unless you say otherwise; Claude
