@@ -47,14 +47,28 @@ export const resumeCommand = (id: string, folder: string | null): string => {
 export const forksText = (n: number): string => (n === 1 ? '1 fork' : `${n} forks`)
 
 // The lines left of a row in the tree. `rails` says, for each session above
-// it from the original down, whether another one follows that session.
-export const treePrefix = (rails: readonly boolean[], isLast: boolean): string =>
-  rails.length === 0 ? '' : rails.slice(1).map(r => (r ? '│ ' : '  ')).join('') + (isLast ? '└ ' : '├ ')
+// it from the original down, whether another one follows that session. Below
+// the row's first line, only the lines that go on are drawn.
+export const treePrefix = (rails: readonly boolean[], isLast: boolean, isFirstLine = true): string => {
+  if (rails.length === 0) return ''
+  const own = isFirstLine ? (isLast ? '└ ' : '├ ') : isLast ? '  ' : '│ '
 
-// A title on one line, cut to `columns`.
-export const fitTitle = (title: string, columns: number): string => {
+  return rails.slice(1).map(r => (r ? '│ ' : '  ')).join('') + own
+}
+
+// A title on at most two lines of `columns`, broken at a space where there is
+// one, and cut with an ellipsis.
+export const wrapTitle = (title: string, columns: number): string[] => {
+  const width = Math.max(1, columns)
   const letters = [...title.replace(/\s+/g, ' ').trim()]
-  if (letters.length <= columns) return letters.join('')
+  if (letters.length <= width) return [letters.join('')]
 
-  return `${letters.slice(0, Math.max(1, columns - 1)).join('')}…`
+  const space = letters.lastIndexOf(' ', width)
+  const end = space > 0 ? space : width
+  const rest = letters.slice(space > 0 ? end + 1 : end)
+
+  return [
+    letters.slice(0, end).join(''),
+    rest.length <= width ? rest.join('') : `${rest.slice(0, width - 1).join('')}…`,
+  ]
 }

@@ -6,13 +6,12 @@ import {
   COPIED,
   COPY,
   fitId,
-  fitTitle,
   forksText,
   isFullscreen,
   resumeCommand,
-  shortId,
   treePrefix,
   usageText,
+  wrapTitle,
 } from './format'
 import type { Usage } from './format'
 
@@ -329,26 +328,50 @@ export const register: Register = (on, options) => {
 
     return (
       <Box flexDirection="column">
-        {family(sessions, self).rows.map(({ id, session, isLast, rails }) => {
-          const prefix = treePrefix(rails, isLast) + (id === self ? '* ' : '')
-          // Beside the title: a space, the short id and the icon's three cells.
-          const room = e.props.bodyColumns - prefix.length - 12
-          const title = fitTitle(session ? session.title || 'Untitled' : 'Transcript gone', room)
+        {family(sessions, self).rows.map(({ id, session, isLast, rails }, at, rows) => {
+          const isSelf = id === self
+          const prefix = treePrefix(rails, isLast) + (isSelf ? '* ' : '')
+          // Under the mark, a line leads to the session's own forks.
+          const hasForks = (rows[at + 1]?.rails.length ?? 0) > rails.length
+          const below = treePrefix(rails, isLast, false) + (isSelf ? (hasForks ? '│ ' : '  ') : '')
+          const title = session ? session.title || 'Untitled' : 'Transcript gone'
+          const lines = wrapTitle(title, e.props.bodyColumns - prefix.length)
+          const shownId = fitId(id, '', e.props.bodyColumns, prefix)
+          // One Text: a Box in a button is drawn a column to the right.
+          const heading = <Text wrap="truncate">{lines.join('\n')}</Text>
+          const go = (press: { surface: RenderSurface }) => switchTo($, id, press.surface)
 
+          // One tree line for each line of the title, and one for the id.
           return (
             <Box key={`row:${id}`} flexDirection="row">
-              <Text dimColor>{prefix}</Text>
-              {id === self ? (
-                <Text>{`${title} ${shortId(id)}`}</Text>
-              ) : (
-                <Button key={`switch:${id}`} label={`Switch to ${title}`} plain onPress={press => switchTo($, id, press.surface)}>
-                  <Text>{title}</Text>
-                  <Text dimColor>{` ${shortId(id)}`}</Text>
-                </Button>
+              {prefix && (
+                <Box flexDirection="column" flexShrink={0}>
+                  {[prefix, ...lines.map(() => below)].map((text, i) => (
+                    <Text key={`tree:${i}`} dimColor>{text}</Text>
+                  ))}
+                </Box>
               )}
-              <Button key={`copy:${id}`} label="Copy the session id" plain onPress={press => copyId($, id, press.surface)}>
-                <Text dimColor>{` ${copiedId === id ? COPIED : COPY} `}</Text>
-              </Button>
+              <Box flexDirection="column">
+                {isSelf ? (
+                  heading
+                ) : (
+                  <Button key={`switch:${id}`} label={`Switch to ${title}`} plain onPress={go}>
+                    {heading}
+                  </Button>
+                )}
+                <Box flexDirection="row">
+                  {isSelf ? (
+                    <Text dimColor>{shownId}</Text>
+                  ) : (
+                    <Button key={`switch-id:${id}`} label={`Switch to ${title}`} plain onPress={go}>
+                      <Text dimColor>{shownId}</Text>
+                    </Button>
+                  )}
+                  <Button key={`copy:${id}`} label="Copy the session id" plain onPress={press => copyId($, id, press.surface)}>
+                    <Text dimColor>{` ${copiedId === id ? COPIED : COPY} `}</Text>
+                  </Button>
+                </Box>
+              </Box>
             </Box>
           )
         })}

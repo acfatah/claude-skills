@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { fitId, fitTitle, forksText, isFullscreen, k, resumeCommand, treePrefix, usageText } from './format'
+import { fitId, forksText, isFullscreen, k, resumeCommand, treePrefix, usageText, wrapTitle } from './format'
 
 const ID = '6166e785-7d16-4b80-90b7-2820e52d67bf'
 
@@ -39,10 +39,13 @@ test('one fork is singular', () => {
   expect([1, 2].map(forksText)).toEqual(['1 fork', '2 forks'])
 })
 
-test('a title is one line, cut with an ellipsis', () => {
-  expect(fitTitle('two\n lines', 20)).toBe('two lines')
-  expect(fitTitle('abcdef', 4)).toBe('abc…')
-  expect(fitTitle('abcd', 4)).toBe('abcd')
+test('a title takes at most two lines, cut with an ellipsis', () => {
+  expect(wrapTitle('one\n line', 20)).toEqual(['one line'])
+  expect(wrapTitle('abcd', 4)).toEqual(['abcd'])
+  expect(wrapTitle('one two three', 7)).toEqual(['one two', 'three'])
+  expect(wrapTitle('one two three four', 9)).toEqual(['one two', 'three fo…'])
+  expect(wrapTitle('abcdefghij', 4)).toEqual(['abcd', 'efg…'])
+  expect(wrapTitle('', 4)).toEqual([''])
 })
 
 test('tree lines continue only past a session that another follows', () => {
@@ -50,4 +53,10 @@ test('tree lines continue only past a session that another follows', () => {
   expect(treePrefix([false], false)).toBe('├ ')
   expect(treePrefix([false, true], true)).toBe('│ └ ')
   expect(treePrefix([false, false], true)).toBe('  └ ')
+})
+
+test('below its first line, a row keeps only the lines that go on', () => {
+  expect(treePrefix([], true, false)).toBe('')
+  expect(treePrefix([false], false, false)).toBe('│ ')
+  expect(treePrefix([false, true], true, false)).toBe('│   ')
 })

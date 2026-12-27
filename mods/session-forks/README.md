@@ -15,10 +15,15 @@ you configured.
 The pane, with `*` before the current session:
 
 ```text
-Database sharding 13c70db9 ⧉
-├ * Which shard key? 6166e785 ⧉
-│ └ Try hash keys 817a8305 ⧉
-└ Replication lag b54bdae8 ⧉
+Database sharding
+13c70db9-50ca-4be7-a163-3ecfc157dfd1 ⧉
+├ * Which shard key fits a table that is
+│ │ mostly read by customer?
+│ │ 6166e785-7d16-4b80-90b7-2820e52d67bf ⧉
+│ └ Try hash keys
+│   817a8305-1f0e-4c55-9d0b-52b3a7f6f0aa ⧉
+└ Replication lag
+  b54bdae8-93c1-4d7e-8a26-0c5f1e7d2b94 ⧉
 ```
 
 ## What it is
@@ -34,8 +39,9 @@ Database sharding 13c70db9 ⧉
   original by `/branch`, `/fork` or `--fork-session`, at any depth, except
   the original and the current one. Click it to open the pane, and again to
   close it.
-- **A pane to move around in.** Click a row to switch to that session, or its
-  `⧉` to copy its id. The current session is plain text.
+- **A pane to move around in.** Click a title or an id to switch to that
+  session, or its `⧉` to copy the id. The current session is plain text. A
+  title takes at most two lines, and the id has its own.
 - **The same figures** as this repo's
   [`claude/statusline.sh`](../../claude/statusline.sh): tokens in the context
   window, the window's size, and the percentage the status line shows.
@@ -168,8 +174,8 @@ Gotchas:
 - **The switch covers all sessions.** `/session-line off` in one session
   turns the line off in every open one, because the value is saved in your
   user settings.
-- **A narrow row shortens the id** to its first 8 characters. The icon still
-  copies all of it.
+- **A narrow row or pane shortens the id** to its first 8 characters. The
+  icon still copies all of it.
 - **Collapsing the row hides the id.** The `[-]` at the right end is Claude
   Code's own control for the area above the prompt. Click it again to bring
   the line back.

@@ -392,26 +392,41 @@ test('the pane draws the tree, with the current session as plain text', LOADED, 
   const sessions = [
     member(PARENT, { title: 'Start' }),
     member(ID, { parent: PARENT, title: 'Here' }),
-    member(A, { parent: ID, title: 'A title too long for the pane' }),
+    member(A, { parent: ID, title: 'A title that is far too long for two lines of a narrow pane' }),
     member(B, { parent: PARENT }),
   ]
   const { ui: band, seen } = await draw($, on, { sessions })
   await band.unmount()
   const ui = await $.ui.mount(PANE(30))
 
+  // The text of a row is its tree lines, then its title, id and icon.
   const rows = []
   for (const id of [PARENT, ID, A, B]) rows.push((await ui.find({ key: `row:${id}` }))?.text)
   expect(rows).toEqual([
-    'Start 13c70db9 ⧉ ',
-    '├ * Here 6166e785 ⧉ ',
-    '│ └ A title too l… aaaaaaaa ⧉ ',
-    '└ Untitled bbbbbbbb ⧉ ',
+    'Start13c70db9 ⧉ ',
+    '├ * │ │ Here6166e785 ⧉ ',
+    '│ └ │   │   A title that is far too\nlong for two lines of a n…aaaaaaaa ⧉ ',
+    '└   Untitledbbbbbbbb ⧉ ',
   ])
   expect(await ui.find({ key: `switch:${ID}` })).toBeUndefined()
   await ui.press({ key: `switch:${A}` })
   expect(seen.loaded).toEqual([A])
+  await ui.press({ key: `switch-id:${B}` })
+  expect(seen.loaded).toEqual([A, B])
   await ui.press({ key: `copy:${ID}` })
   expect(seen.copied).toEqual([ID])
+  await ui.unmount()
+})
+
+test('the pane shows full ids where they fit', LOADED, async ($, on) => {
+  const sessions = [member(PARENT, { title: 'Start' }), member(ID, { parent: PARENT, title: 'Here' })]
+  const { ui: band } = await draw($, on, { sessions })
+  await band.unmount()
+  // The current session is four columns in, so its id needs four more.
+  const ui = await $.ui.mount(PANE(ID.length + 3))
+
+  expect((await ui.find({ key: `row:${PARENT}` }))?.text).toBe(`Start${PARENT} ⧉ `)
+  expect((await ui.find({ key: `row:${ID}` }))?.text).toBe('└ *     Here6166e785 ⧉ ')
   await ui.unmount()
 })
 
