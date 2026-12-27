@@ -3,12 +3,17 @@ name: plans-and-roadmaps
 description: "Rules for plan documents and roadmaps: where plan files live, whether a plan runs in a worktree, which session a plan is written in, progress stamps, state directories, phased plans, multi-session roadmaps. Load before writing, executing, stamping, or moving a plan: the plan-mode file, any .md under .claude/plans/, or a PLAN*.md / TODO.md being executed. Also load to resume a paused or shelved plan, to list plans by state, or to outline where a roadmap stands."
 ---
 
-# Plans and Roadmaps v1.26.5
+# Plans and Roadmaps v1.26.6
 
 These rules apply to the plan-mode plan file, any `.md` under a
 `.claude/plans/` directory, and any `PLAN*.md` or `TODO.md` you are executing
 against. Do not commit them unless asked. Bugs and ideas found while planning
 or executing a plan go to the `issue-tracker` skill, not into the plan.
+
+**After the conversation is compacted,** load this skill again before the
+next step, stamp, phase stop or plan move. Compaction can keep only the
+start of a long skill, which drops Progress marking and the sections after
+it.
 
 ## Plan file location
 
