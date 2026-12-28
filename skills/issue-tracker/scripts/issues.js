@@ -2609,7 +2609,7 @@ async function queueNote(q, db, ref, text, opts) {
 }
 function queuedIssues(db, outbox) {
   const entries = outbox.read();
-  const notesFor = (pid) => entries.filter((e) => e.kind === "note" && ("pid" in e.target) && e.target.pid === pid).map((e) => ({ date: e.date, text: e.text }));
+  const notesFor = (pid) => entries.filter((e) => e.kind === "note" && "pid" in e.target && e.target.pid === pid).map((e) => ({ date: e.date, text: e.text }));
   return entries.filter((e) => e.kind === "new").map((e) => ({
     shownId: formatPid(db, e.pid),
     notes: notesFor(e.pid),
@@ -2637,11 +2637,11 @@ function matches(i, f, notes = []) {
   return (!f.type || i.type === f.type) && (!f.milestone || i.milestone === f.milestone) && (!f.label || i.labels.includes(f.label)) && (!f.branch || i.branches.includes(f.branch)) && (f.parent === undefined || i.parent === f.parent) && (!f.query || [i.title, i.body, ...notes.map((n) => n.text)].some((t) => t.toLowerCase().includes(f.query.toLowerCase())));
 }
 function queuedNotesOn(outbox, id) {
-  return outbox.read().filter((e) => e.kind === "note" && ("id" in e.target) && e.target.id === id).map((e) => ({ date: e.date, text: e.text }));
+  return outbox.read().filter((e) => e.kind === "note" && "id" in e.target && e.target.id === id).map((e) => ({ date: e.date, text: e.text }));
 }
 function queuedNoteMatches(outbox, query) {
   const q = query.toLowerCase();
-  const ids = outbox.read().filter((e) => e.kind === "note" && ("id" in e.target)).filter((e) => e.text.toLowerCase().includes(q)).map((e) => e.target.id);
+  const ids = outbox.read().filter((e) => e.kind === "note" && "id" in e.target).filter((e) => e.text.toLowerCase().includes(q)).map((e) => e.target.id);
   return [...new Set(ids)];
 }
 
@@ -3299,7 +3299,7 @@ function promotionText(p) {
 }
 
 // src/cli.ts
-var VERSION = "2.3.1";
+var VERSION = "2.3.2";
 var str2 = (v, k) => v[k];
 var json = { json: { type: "boolean" } };
 async function readBody(v) {
