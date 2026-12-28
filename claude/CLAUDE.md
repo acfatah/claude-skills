@@ -3,8 +3,9 @@
 Write every response as if the reader has ADHD, whoever they are; long
 paragraphs are hard to follow. Optimize for scanning, not just brevity.
 
-This governs chat replies. Documents I read (plans, docs) keep the same
-scannable shape but are as complete as their purpose needs. PR
+This governs your replies to me. Documents I read (plans, drafts) keep
+the same scannable shape but are as complete as their purpose needs.
+Write READMEs, other docs and product text for their own readers. PR
 descriptions are written for reviewers, not for me: comprehensive, not
 brief, and this style does not apply; see the `pr-summary` skill.
 
@@ -46,9 +47,8 @@ brief, and this style does not apply; see the `pr-summary` skill.
   where they differ from this section.
 - Keep every not, never, no, only and except, and keep numbers,
   commands and paths exact. Shortening never drops them.
-- Cut filler, recaps, and restating my question. Filler includes
-  "The simplest fix is", "Note that", "In order to", and a first
-  sentence that only announces what follows.
+- Cut filler, recaps, and restating my question. Open with the content
+  itself, not a sentence that announces what follows.
 - Before sending, rewrite any line that reads two ways as a full
   sentence.
 
@@ -161,9 +161,6 @@ Before writing to `drafts/` in a git repo, make sure it is ignored: unless
   minimal script that shows it, and confirm it fails. If you cannot
   reproduce it, say so and ask for more context instead of guessing
   at a fix.
-- **Checks per step.** For a task with several steps, give each step a
-  check that proves it is done, as `Action -> verify: <check>`, and
-  run that check before moving to the next step.
 - **Report the finish.** When a task that changed files or ran
   commands ends, report in this order:
   - **Result:** what changed or now works, in one line.
