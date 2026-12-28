@@ -19,6 +19,14 @@ test('trees drawn with +--, |-- and `--', () => {
   expect(draw('src/', '|-- a.ts', '|   `-- b.ts', '`-- c.ts')).toEqual(['src/', '├── a.ts', '│   └── b.ts', '└── c.ts'])
 })
 
+test('a + right above a backtick corner joins down to it', () => {
+  expect(draw('Claude', '  +-> a', '  +-> b', '  `-> c')).toEqual(['Claude', '  ┌─▶ a', '  ├─▶ b', '  └─▶ c'])
+  expect(draw('script', '  +-> 1: a', '  `-> 2: b')).toEqual(['script', '  ┌─▶ 1: a', '  └─▶ 2: b'])
+  expect(draw('root', '|', '+-- a', '`-- b')).toEqual(['root', '│', '├── a', '└── b'])
+  // A backtick that starts no line is text, so nothing joins down to it.
+  expect(draw('|', '+-- a', '`code`')).toEqual(['│', '└── a', '`code`'])
+})
+
 test('arrows on a line, either way and up', () => {
   expect(draw('a -> b <-- c')).toEqual(['a ─▶ b ◀── c'])
   expect(draw('  ^', '  |', '  +--')).toEqual(['  ▲', '  │', '  └──'])
