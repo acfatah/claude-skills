@@ -3,7 +3,7 @@ name: readme-badges
 description: Add, audit, or repair the badge block in a README (shields.io, qlty, CI status). Load when the user asks to add badges or shields to a README, to check, fix, or tidy existing badges, or reports a broken badge.
 ---
 
-# README Badges v1.1.3
+# README Badges v1.1.4
 
 Add a badge block to a README, or audit and repair an existing one. The user
 picks every badge; you detect, propose, verify, and preview. Templates and
@@ -125,8 +125,7 @@ Done when every badge passes or has a user decision.
   as a proposed fix.
 - Show the rendered block in a fenced `html` block. For an existing README,
   also show a unified diff of the README.
-- Write only after the user approves. After writing, run `git diff` on the
-  README and confirm it matches the preview.
+- Write only after the user approves.
 
 ## Repair rules
 

@@ -93,7 +93,7 @@ ln -sfn "$PWD/skills/readme-badges" ~/.claude/skills/readme-badges
 3. **Verify.** It checks each badge's image, service, and link; for a
    failure, choose keep, drop, or fix.
 4. **Approve.** It shows the rendered block and, for an existing README, a
-   diff. It writes only after your yes, then confirms `git diff` matches.
+   diff. It writes only after your yes.
 
 A block it writes looks like this:
 

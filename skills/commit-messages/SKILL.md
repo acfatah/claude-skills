@@ -3,7 +3,7 @@ name: commit-messages
 description: "Conventional Commits 1.0.0 format for commit messages and PR titles: type, optional scope, lowercase description, body, footers, breaking changes, and the attribution trailer. Load before writing or suggesting a commit message, a plan's or phase's commit message, a squash commit message, or a PR title, and before `auto-commit` commits. An explicit repo convention wins."
 ---
 
-# Commit Messages v1.0.1
+# Commit Messages v1.0.2
 
 Write every suggested or committed message in the
 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
@@ -43,7 +43,7 @@ the commit, so the next run saw it as the user's own change and
 stopped.
 
 Closes: #41
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ```
 
 ## Types

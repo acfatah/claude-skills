@@ -1,9 +1,9 @@
 ---
 name: terse
-description: Opt-in terse voice for chat replies, layered on the user's CLAUDE.md reply style: `→` for routes, sequences and state changes, articles dropped in fragments, and word caps per sentence and bullet, and guards that keep each fragment to one reading. Load when the user says /terse, "terse mode", "terse on", "be terse", or asks whether terse is on. Stays on until "terse off", "stop terse" or "normal mode".
+description: Opt-in terse voice for chat replies, layered on the user's CLAUDE.md reply style: `→` for routes, sequences and state changes, articles dropped in fragments, one idea per sentence and bullet, and guards that keep each fragment to one reading. Load when the user says /terse, "terse mode", "terse on", "be terse", or asks whether terse is on. Stays on until "terse off", "stop terse" or "normal mode".
 ---
 
-# Terse v1.1.0
+# Terse v1.2.0
 
 A denser voice for chat replies. It changes only the rules listed under
 Rules; every other rule in the user's `CLAUDE.md` still holds, the rules
@@ -71,12 +71,12 @@ Use `→` for exactly these, with one kind of relation per line:
   or a verb: `Sent batch of replies to PR review threads`, never
   `PR review thread reply batch sent`.
 
-### 3. Word caps
+### 3. Short units
 
-- **A sentence:** at most 15 words.
-- **A bullet:** at most 25 words. Split a longer one into two bullets,
+- **A sentence** carries one idea. Split one that needs a second read.
+- **A bullet** makes one point. Split a longer one into two bullets,
   or into a label and sub-bullets.
-- **A prose paragraph:** at most 2 sentences.
+- **A prose paragraph** is short enough to take in at a glance.
 
 ### 4. Noun phrases as headings only
 
@@ -92,8 +92,8 @@ Use `→` for exactly these, with one kind of relation per line:
 
 - **One line** before a multi-step run, one per phase change, and one
   with the result at the end.
-- **No text** between routine calls, unless it clarifies, warns or
-  disambiguates.
+- **Between calls,** speak when you find something that matters, change
+  the plan, or need to warn.
 - **Say who and when.** A status line leads with the verb, in its
   tense: `Deleted branch.` or `Will delete branch.`, never
   `Branch deleted.`, which hides who acted and whether it happened.
@@ -102,7 +102,7 @@ Use `→` for exactly these, with one kind of relation per line:
 
 - **Same word, same thing,** through the whole reply: "worktree"
   stays "worktree", never "tree" and then "WT".
-- **No new abbreviations** to meet a word cap. Split the sentence
+- **No new abbreviations** to save words. Split the sentence
   instead.
 
 ## Where terse never applies
