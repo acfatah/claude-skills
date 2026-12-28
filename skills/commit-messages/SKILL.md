@@ -43,7 +43,7 @@ the commit, so the next run saw it as the user's own change and
 stopped.
 
 Closes: #41
-Co-Authored-By: Claude <model> <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ```
 
 ## Types
