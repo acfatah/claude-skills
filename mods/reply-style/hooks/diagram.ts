@@ -265,8 +265,10 @@ export const toUnicode = (text: string): string => {
   }
   const joinsDown = (r: number, c: number) => {
     const ch = at(r + 1, c)
+    // A tree's last corner, `` `-- ``, joins up; any other backtick is text.
+    const corner = ch === '`' && joinsRight(r + 1, c)
 
-    return ch === '|' || ch === '+' || downArrow(r + 1, c)
+    return ch === '|' || ch === '+' || corner || downArrow(r + 1, c)
   }
   const joinsLeft = (r: number, c: number) => onLine(r, c - 1) && at(r, c - 1) !== '>'
   const joinsRight = (r: number, c: number) => onLine(r, c + 1) && at(r, c + 1) !== '<'
