@@ -18,6 +18,16 @@ follow `SETUP.md`.
 - **Lint:** run `bun skills/lint-skills/scripts/lint.ts` before
   suggesting the commit, and fix its errors.
 
+## Root plugin manifest
+
+`.claude-plugin/plugin.json` at the root loads every folder in `skills/`
+as `/cdd:<name>`.
+
+- **Version:** none; versions stay per skill. The missing-version warning
+  is expected.
+- **Checks:** when it changes, run `claude plugin validate .` and fix its
+  errors.
+
 ## New or changed workflow
 
 - **Folder:** `workflows/<name>/` with `<name>.js` and `README.md`.

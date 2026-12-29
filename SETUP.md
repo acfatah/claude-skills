@@ -4,8 +4,9 @@ A runbook for Claude: set up Claude Code on a machine from this clone. The
 user clones the repo, starts `claude` inside it, and says "set up this
 machine". The repo `CLAUDE.md` points here.
 
-Run it again after a `git pull` to link new skills and prune removed ones.
-Every step is idempotent: a target that is already right is left alone.
+Run it again after a `git pull` to link new workflows and prune removed
+ones. New skills need no new link: the one `cdd` link covers them all. Every
+step is idempotent: a target that is already right is left alone.
 
 ## Rules
 
@@ -20,8 +21,9 @@ Every step is idempotent: a target that is already right is left alone.
 - **Back up, never delete.** Before replacing anything in `~/.claude/` that
   is not already the right link, move it to
   `~/.claude/setup-backups/<YYYYMMDD-HHMMSS>/`, keeping its relative path.
-  The one exception is a dead link into this clone, which steps 4 and 5
-  remove: it holds no content.
+  The one exception is a link that holds no content: a dead link into this
+  clone, which steps 4 and 5 remove, and a per-skill link into
+  `$REPO/skills/`, which step 4 removes.
 - **Ask on conflict.** When a target is a link into another repo or a real
   skill folder of the same name, list it and ask before replacing it. Links
   into this clone's old path, from step 2, are not conflicts.
@@ -53,20 +55,26 @@ Each step ends with its check. Run the check before the next step.
    `statusline.sh` is executable.
    -> verify: `readlink ~/.claude/<file>` prints the repo path for all
    three.
-4. **Link the skills.** Run `mkdir -p ~/.claude/skills`. For each
-   `$REPO/skills/<name>/` that holds a `SKILL.md`, move a target that is not
+4. **Link the skills.** One link loads every skill as `/cdd:<name>`,
+   because `$REPO/.claude-plugin/plugin.json` makes the clone a plugin. Run
+   `mkdir -p ~/.claude/skills`, move a `~/.claude/skills/cdd` that is not
    the right link to the backup folder, per the Rules, then run
-   `ln -sfn "$REPO/skills/<name>" ~/.claude/skills/<name>`. Never run it
-   while a real folder is there: `ln` then puts the link inside that folder
-   and still exits 0. Then go through the other links:
+   `ln -sfn "$REPO" ~/.claude/skills/cdd`. Never run it while a real folder
+   is there: `ln` then puts the link inside that folder and still exits 0.
+   Then go through the other links:
+   - **Links into `$REPO/skills/`:** list them, then remove each one. They
+     come from the older setup, and a skill with its own link shows only
+     its short name, not `/cdd:<name>`.
    - **Dead links into `$REPO`:** remove them.
    - **Live links into a worktree of `$REPO`:** list them, and ask for each
-     one whether to keep or remove it.
+     one whether to keep or remove it. A kept one stays `/<name>`.
    - **Links to other places,** such as `~/.agents/skills/`: leave them
      alone.
 
-   -> verify: `readlink ~/.claude/skills/<name>` prints the repo path for
-   each skill, and `find ~/.claude/skills -maxdepth 1 -xtype l` prints
+   -> verify: `readlink ~/.claude/skills/cdd` prints `$REPO`,
+   `claude plugin list` shows `cdd@skills-dir` as loaded,
+   `find ~/.claude/skills -maxdepth 1 -lname "$REPO/skills/*"` prints
+   nothing, and `find ~/.claude/skills -maxdepth 1 -xtype l` prints
    nothing, or only links to other places.
 5. **Link the workflows.** Run `mkdir -p ~/.claude/workflows`. For each
    `$REPO/workflows/<name>/<name>.js`, back up the target as in step 4, then
