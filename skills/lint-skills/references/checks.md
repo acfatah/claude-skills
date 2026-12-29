@@ -51,7 +51,9 @@ A reference is fine when it names one of these:
   `$.command.register({ name: '<n>', … })` in a `.ts`, `.tsx` or `.js`
   file under its `hooks/`, for `/<name>` only. Test files
   (`*.test.*`, `*.spec.*`) do not count.
-- **With `--home`:** every entry in `~/.claude/skills/`.
+- **With `--home`:** every entry in `~/.claude/skills/`, and every folder
+  in the `skills/` of a plugin entry, one that holds
+  `.claude-plugin/plugin.json`.
 
 ## Skill checks (errors)
 
@@ -164,7 +166,7 @@ skills/beta/README.md:3  [readme-sections]  "## Install" comes before "## When n
 | Code             | Sev   | Rule                                                  |
 |------------------|-------|-------------------------------------------------------|
 | `broken-symlink` | error | Every link in `~/.claude/skills/` resolves            |
-| `unlinked-skill` | warn  | Every repo skill has an entry in `~/.claude/skills/`  |
+| `unlinked-skill` | warn  | Every repo skill has an entry in `~/.claude/skills/`, or in a plugin there |
 
 ```
 ~/.claude/skills/gone  [broken-symlink]  link does not resolve
@@ -176,6 +178,8 @@ skills/beta/README.md:3  [readme-sections]  "## Install" comes before "## When n
   links; dot entries are ignored entirely.
 - **`unlinked-skill`** checks only that an entry with the folder's name
   exists, not where it points.
+- **Plugin entries** hold `.claude-plugin/plugin.json`, directly or through
+  a link. Each folder in their `skills/` counts as installed.
 - **`LINT_SKILLS_HOME`** replaces `~/.claude/skills` as the folder to check;
   the tests use it to stay off the real one.
 

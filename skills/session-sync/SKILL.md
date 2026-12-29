@@ -3,7 +3,7 @@ name: session-sync
 description: "Keep several Claude sessions on one branch or PR in sync, and recap from the repo, not the transcript, after a break: forks on sub-branches, a shared sessions file, and a sync step before acting. Load when forking a session, starting a second session on the same branch or PR, resuming after a break, merging a fork back, or when the user says \"sync\", \"catch up\", \"what changed\", \"outline progress\", or \"merge the fork back\"."
 ---
 
-# Session Sync v1.5.2
+# Session Sync v1.5.3
 
 A session's context is private and goes stale as soon as another session,
 or the user, changes the repo. Do not sync memories, which load only at
@@ -77,8 +77,9 @@ resume from, offer once to write a one-row sessions file as the handoff
 Names the issues this session works on. Skip it silently when either
 check fails:
 
-- **The skill:** `<it>` is the `issue-tracker` skill's folder, usually
-  `~/.claude/skills/issue-tracker`; `<it>/scripts/issues.js` must exist.
+- **The skill:** `<it>` is the `issue-tracker` skill's folder, beside this
+  one: `${CLAUDE_SKILL_DIR}/../issue-tracker`; `<it>/scripts/issues.js`
+  must exist.
 - **The database:** `test -e <main>/.claude/issues.sqlite3`, where
   `<main>` is the first `worktree` line of `git worktree list --porcelain`.
   Never run the CLI without it: `list` creates an empty database.

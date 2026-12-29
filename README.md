@@ -52,6 +52,9 @@ problem‑solving.
 
 Each skill loads when your request matches its description, and naming
 it (`/<skill-name>` or "use the <skill-name> skill") always loads it.
+The name depends on the install: `/cdd:<skill-name>` from the
+[one-link clone setup](#install), and `/<skill-name>` from the skills CLI
+or a per-skill link. Each README uses the short form.
 `plans-and-roadmaps` and `auto-commit` load from an activity, such as
 plan mode, rather than by name. Each skill's README has example prompts
 under Usage.
@@ -146,6 +149,23 @@ Update installed skills:
 bunx skills update -g
 ```
 
+To load every skill from a clone, so `git pull` updates them all, link the
+clone once. Run this from the repository root:
+
+```bash
+mkdir -p ~/.claude/skills
+ln -sfn "$PWD" ~/.claude/skills/cdd
+```
+
+The clone is then a Claude Code plugin named `cdd` (chemad.dev), and each
+skill loads as `/cdd:<skill-name>`, such as `/cdd:terse`.
+
+- **Gotcha:** a per-skill link wins over the prefix. While
+  `~/.claude/skills/terse` links into the clone, that skill shows only as
+  `/terse`, so remove the per-skill links to get the prefix.
+- **Gotcha:** move a real `~/.claude/skills/cdd` folder away first, because
+  `ln` puts the link inside it and still exits 0.
+
 To set up a whole machine from a clone instead, including `CLAUDE.md`, the
 status line, keybindings, settings and mods, start `claude` in the clone
 and say "set up this machine". Claude follows
@@ -154,6 +174,8 @@ and say "set up this machine". Claude follows
 ## Layout
 
 ```
+.claude-plugin/
+└── plugin.json      makes the clone the `cdd` plugin; no `version`
 CLAUDE.md            rules for Claude when working in this repo
 SETUP.md             runbook Claude follows to set up a new machine
 claude/
@@ -208,7 +230,8 @@ git log --oneline -- skills/windows-screenshots
 
 Workflows follow the same single-place rule. A workflow's version is
 the `VERSION` constant in its `.js` file, the one file users install.
-A mod's version is `version` in its `.claude-plugin/plugin.json`.
+A mod's version is `version` in its `.claude-plugin/plugin.json`. The root
+`.claude-plugin/plugin.json` has none, because each skill has its own.
 
 ## Claude Code instructions
 
@@ -386,14 +409,17 @@ after a Claude Code or model update, or when a skill misbehaves.
 
 ### A skill doesn't load
 
+- **`/reload-plugins`:** run it after a `git pull` or an edit when the
+  skills load from the `cdd` link, or start a new session.
 - **`/skills`:** lists installed skills; press `t` to sort by tokens.
 - **`/context`:** shows what is in the context window, skills included.
 - **`claude plugin validate <dir>`:** reports frontmatter errors that
   stop a skill from matching its description.
 - **`claude --debug`** or **`/debug`:** writes a debug log to
   `~/.claude/debug/`.
-- **Name it:** `/<skill-name>` always loads a skill, which tells a
-  description mismatch apart from a broken skill.
+- **Name it:** `/<skill-name>`, or `/cdd:<skill-name>` from the `cdd`
+  link, always loads a skill, which tells a description mismatch apart from
+  a broken skill.
 
 ### Behavior drift
 

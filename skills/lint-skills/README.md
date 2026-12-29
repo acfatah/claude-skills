@@ -26,7 +26,8 @@ skill, and reports every finding as `path:line  [code]  message`.
   skill, workflow, mod command or built-in, and about README sections
   that are missing or out of order.
 - **Checks your install** with `--home`: every link in `~/.claude/skills/`
-  resolves, and each repo skill has an entry there.
+  resolves, and each repo skill has an entry there, or sits in the
+  `skills/` of a plugin folder there.
 - **Offers fixes** for clear findings, and edits only after you agree.
 
 ## What it is not
@@ -105,7 +106,7 @@ A run goes through four stages:
    Claude Code commands and bundled skills, a short list of external
    skills the repo refers to (such as `agent-browser`), workflow names and
    the commands mods register for `/<name>`, and, with `--home`, every
-   entry in `~/.claude/skills/`.
+   entry in `~/.claude/skills/` and every skill in a plugin folder there.
 3. **Checks.** Each group reads its files and returns findings:
 
    | Group          | Example finding |

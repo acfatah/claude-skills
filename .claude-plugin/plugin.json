@@ -1,0 +1,8 @@
+{
+  "name": "cdd",
+  "description": "Achmad's agent skills for Claude Code: planning, commits, PRs, issue tracking, session handling and skill linting, loaded as /cdd:<name>",
+  "author": {
+    "name": "Achmad F. Ibrahim"
+  },
+  "license": "MIT"
+}
