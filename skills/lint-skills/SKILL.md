@@ -4,7 +4,7 @@ description: Lint a skills repo with a bundled Bun script - skill names match th
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/lint.ts *)
 ---
 
-# Lint Skills v1.2.1
+# Lint Skills v1.3.0
 
 Run the bundled linter on a skills repo, report what it finds, and offer
 fixes. The script does the checking; this file says when to run it and
@@ -56,6 +56,8 @@ meaning or a fix is unclear.
 Offer a fix for each clear finding, and edit only after the user agrees:
 
 - **A typo** in a skill name, with exactly one close known name.
+- **Frontmatter that is not valid YAML:** put the value of the named field
+  in double quotes, and escape any `"` or `\` inside it.
 - **A missing README row** in the root Skills, Workflows or Mods table.
 - **A missing `vX.Y.Z`** in a `SKILL.md` H1: propose `v1.0.0` for a new
   skill.
