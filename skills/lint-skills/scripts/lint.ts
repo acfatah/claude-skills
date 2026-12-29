@@ -44,9 +44,9 @@ export const BUILT_INS = [
   "branch", "claude-api", "clear", "code-review", "compact", "config",
   "context", "cost", "debug", "doctor", "exit", "fast", "fork", "help",
   "hooks", "init", "login", "logout", "loop", "mcp", "memory", "model",
-  "permissions", "plugin", "recap", "resume", "review", "schedule",
-  "security-review", "ship", "simplify", "skill-doctor", "skills", "status",
-  "workflows",
+  "permissions", "plugin", "recap", "reload-plugins", "resume", "review",
+  "schedule", "security-review", "ship", "simplify", "skill-doctor", "skills",
+  "status", "workflows",
 ];
 
 // Third-party skills this repo refers to but does not ship.
