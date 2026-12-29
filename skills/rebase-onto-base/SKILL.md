@@ -1,11 +1,11 @@
 ---
 name: rebase-onto-base
 description: Rebase the current branch onto its base (the PR's base, else dev, else the default branch) and push it - commits uncommitted work with the session's suggested message, keeps a backup ref, resolves conflicts with approval, runs the repo's checks, then pushes with --force-with-lease after one confirmation
-argument-hint: [base] [--no-push]
+argument-hint: "[base] [--no-push]"
 disable-model-invocation: true
 ---
 
-# Rebase Onto Base v1.0.0
+# Rebase Onto Base v1.0.1
 
 Rebase the current branch, usually in a worktree, onto its base branch,
 then push it. Arguments: "$ARGUMENTS"

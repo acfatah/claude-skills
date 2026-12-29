@@ -1,9 +1,9 @@
 ---
 name: pr-summary
-description: Write or update a PR summary draft, `drafts/PR_SUMMARY-<task>.md`: a PR title, a comprehensive description for reviewers, and the attribution line. Load when the user asks to suggest a PR, write a PR summary or description, or when `auto-pr` writes the text of a PR. Not for pushing, or for opening or editing a PR on GitHub.
+description: "Write or update a PR summary draft, `drafts/PR_SUMMARY-<task>.md`: a PR title, a comprehensive description for reviewers, and the attribution line. Load when the user asks to suggest a PR, write a PR summary or description, or when `auto-pr` writes the text of a PR. Not for pushing, or for opening or editing a PR on GitHub."
 ---
 
-# PR Summary v1.3.0
+# PR Summary v1.3.1
 
 Write a PR suggestion to a draft file the user reads and pastes, or write
 the text that `auto-pr` sends as the PR body. This skill only writes the
