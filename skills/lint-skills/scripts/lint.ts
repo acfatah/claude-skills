@@ -447,15 +447,24 @@ export function homeEntries(home: HomeDir): string[] {
   return readdirSync(home.path).filter((n) => !n.startsWith("."));
 }
 
+/** Home entries, plus the skills inside each entry that is a plugin folder. */
+export function installedNames(home: HomeDir): string[] {
+  const entries = homeEntries(home);
+  const inPlugins = entries
+    .map((n) => join(home.path, n))
+    .filter((p) => existsSync(join(p, ".claude-plugin", "plugin.json")))
+    .flatMap((p) => subdirs(join(p, "skills")));
+  return [...entries, ...inPlugins];
+}
+
 export function checkHome(repo: Repo, home: HomeDir): Finding[] {
   const out: Finding[] = [];
-  const entries = homeEntries(home);
-  for (const n of entries) {
+  for (const n of homeEntries(home)) {
     const p = join(home.path, n);
     if (!lstatSync(p).isSymbolicLink()) continue;
     if (!existsSync(p)) out.push(err(join(home.display, n), 0, "broken-symlink", "link does not resolve"));
   }
-  const have = new Set(entries);
+  const have = new Set(installedNames(home));
   for (const s of repo.skills) {
     if (!have.has(s.folder)) {
       out.push(warn(join(home.display, s.folder), 0, "unlinked-skill", `skills/${s.folder} is not installed`));
@@ -473,7 +482,7 @@ export interface Options {
 
 export function lint(opts: Options): Finding[] {
   const repo = discover(opts.root);
-  const home = opts.home ? homeEntries(opts.home) : [];
+  const home = opts.home ? installedNames(opts.home) : [];
   const findings = [
     ...checkSkills(repo),
     ...checkWorkflows(repo),

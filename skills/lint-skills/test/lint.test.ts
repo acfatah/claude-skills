@@ -354,6 +354,25 @@ describe("--home", () => {
     expect(codes(r.stdout)).toEqual(["broken-symlink", "unlinked-skill"]);
     expect(lint(root).stdout).toContain("[unknown-skill]  `other-skill` skill");
   });
+
+  test("a linked plugin folder counts its skills as installed and known", () => {
+    const root = cleanRepo();
+    const plugin = tempDir("ls-plugin-");
+    write(plugin, ".claude-plugin/plugin.json", `{ "name": "pack" }\n`);
+    for (const name of ["alpha", "beta", "gamma"]) addSkill(plugin, name);
+    addSkill(root, "alpha", { body: "Use the `gamma` skill." });
+    const h = tempDir("ls-home-");
+    symlinkSync(plugin, join(h, "pack"));
+    expect(lint(root, ["--home"], { LINT_SKILLS_HOME: h }).stdout).toBe("0 errors, 0 warnings\n");
+  });
+
+  test("a linked folder without a plugin manifest does not", () => {
+    const root = cleanRepo();
+    const h = tempDir("ls-home-");
+    symlinkSync(root, join(h, "pack"));
+    const r = lint(root, ["--home"], { LINT_SKILLS_HOME: h });
+    expect(codes(r.stdout)).toEqual(["unlinked-skill", "unlinked-skill"]);
+  });
 });
 
 describe("output", () => {
