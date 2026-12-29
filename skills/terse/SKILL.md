@@ -1,9 +1,9 @@
 ---
 name: terse
-description: Opt-in terse voice for chat replies, layered on the user's CLAUDE.md reply style: `→` for routes, sequences and state changes, articles dropped in fragments, one idea per sentence and bullet, and guards that keep each fragment to one reading. Load when the user says /terse, "terse mode", "terse on", "be terse", or asks whether terse is on. Stays on until "terse off", "stop terse" or "normal mode".
+description: "Opt-in terse voice for chat replies, layered on the user's CLAUDE.md reply style: `→` for routes, sequences and state changes, articles dropped in fragments, one idea per sentence and bullet, and guards that keep each fragment to one reading. Load when the user says /terse, \"terse mode\", \"terse on\", \"be terse\", or asks whether terse is on. Stays on until \"terse off\", \"stop terse\" or \"normal mode\"."
 ---
 
-# Terse v1.2.0
+# Terse v1.2.1
 
 A denser voice for chat replies. It changes only the rules listed under
 Rules; every other rule in the user's `CLAUDE.md` still holds, the rules

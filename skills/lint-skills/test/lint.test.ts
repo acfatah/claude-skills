@@ -121,6 +121,24 @@ describe("skill checks", () => {
     expect(r.stdout).toContain("skills/beta/SKILL.md:1  [frontmatter]  frontmatter has no description");
   });
 
+  test("frontmatter that is not valid YAML", () => {
+    const root = cleanRepo();
+    addSkill(root, "alpha", { description: "Two modes: on and `off`: pick one." });
+    write(root, "skills/beta/SKILL.md", "---\nname: beta\ndescription: x\nargument-hint: [a] [--b]\n---\n\n# Beta v1.0.0\n");
+    const r = lint(root);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toContain("skills/alpha/SKILL.md:3  [frontmatter]  description is not valid YAML; quote the value");
+    expect(r.stdout).toContain("skills/beta/SKILL.md:4  [frontmatter]  argument-hint is not valid YAML; quote the value");
+    expect(codes(r.stdout)).toEqual(["frontmatter", "frontmatter"]);
+  });
+
+  test("quoted values and multi-line YAML are valid", () => {
+    const root = cleanRepo();
+    addSkill(root, "alpha", { description: '"Two modes: on and \\"off\\": pick one."' });
+    write(root, "skills/beta/SKILL.md", "---\nname: beta\ndescription: x\nmetadata:\n  tags: [a, b]\nargument-hint: [a]\n---\n\n# Beta v1.0.0\n");
+    expect(lint(root).stdout).toBe("0 errors, 0 warnings\n");
+  });
+
   test("skill-readme", () => {
     const root = cleanRepo();
     rmSync(join(root, "skills/beta/README.md"));

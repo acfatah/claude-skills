@@ -44,9 +44,9 @@ export const BUILT_INS = [
   "branch", "claude-api", "clear", "code-review", "compact", "config",
   "context", "cost", "debug", "doctor", "exit", "fast", "fork", "help",
   "hooks", "init", "login", "logout", "loop", "mcp", "memory", "model",
-  "permissions", "plugin", "recap", "resume", "review", "schedule",
-  "security-review", "ship", "simplify", "skill-doctor", "skills", "status",
-  "workflows",
+  "permissions", "plugin", "recap", "reload-plugins", "resume", "review",
+  "schedule", "security-review", "ship", "simplify", "skill-doctor", "skills",
+  "status", "workflows",
 ];
 
 // Third-party skills this repo refers to but does not ship.
@@ -96,6 +96,29 @@ export function parseFrontmatter(text: string): Frontmatter {
     fields[m[1]] = { value, line: i + 1 };
   }
   return { ok: false, fields: {} };
+}
+
+function isYaml(text: string): boolean {
+  try {
+    Bun.YAML.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The first frontmatter problem a YAML parser finds, or null when it parses. */
+export function yamlProblem(text: string): { line: number; message: string } | null {
+  if (!Bun.YAML) return null; // an older Bun has no YAML parser
+  const lines = text.split("\n");
+  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
+  if (end < 0 || isYaml(lines.slice(1, end).join("\n"))) return null;
+  // Bun's error has no YAML position, so find the field that fails on its own.
+  for (let i = 1; i < end; i++) {
+    const key = /^([A-Za-z][\w-]*):\s/.exec(lines[i])?.[1];
+    if (key && !isYaml(lines[i])) return { line: i + 1, message: `${key} is not valid YAML; quote the value` };
+  }
+  return { line: 1, message: "frontmatter is not valid YAML" };
 }
 
 /** Blank out fenced code blocks, keeping line numbers. */
@@ -278,6 +301,8 @@ export function checkSkills(repo: Repo): Finding[] {
     } else {
       if (!s.name) out.push(err(s.skillMd, 1, "frontmatter", "frontmatter has no name"));
       if (!s.description) out.push(err(s.skillMd, 1, "frontmatter", "frontmatter has no description"));
+      const bad = yamlProblem(read(join(repo.root, s.skillMd)));
+      if (bad) out.push(err(s.skillMd, bad.line, "frontmatter", bad.message));
     }
     if (s.name && s.name !== s.folder) {
       out.push(err(s.skillMd, s.nameLine, "name-mismatch", `name "${s.name}" does not match folder "${s.folder}"`));

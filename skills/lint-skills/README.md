@@ -7,10 +7,10 @@ skill, and reports every finding as `path:line  [code]  message`.
 
 ## What it is
 
-- **Checks names:** each `SKILL.md` has frontmatter with `name` and
-  `description`, the `name` matches the folder, and it follows the name
-  rules (`a-z`, `0-9` and `-`, at most 64 characters, no `claude` or
-  `anthropic`).
+- **Checks names:** each `SKILL.md` has frontmatter that is valid YAML, with
+  `name` and `description`, the `name` matches the folder, and it follows
+  the name rules (`a-z`, `0-9` and `-`, at most 64 characters, no `claude`
+  or `anthropic`).
 - **Checks cross-references:** `` `name` skill `` mentions, hyphenated
   names before "skill" in descriptions, and Markdown links into
   `skills/`, `workflows/` or `mods/` all point at something that exists.
@@ -34,12 +34,12 @@ skill, and reports every finding as `path:line  [code]  message`.
 
 - **Not a skill runner.** It never loads or runs a skill, and never calls
   Claude; it reads files.
-- **Not `claude plugin validate`.** It reads only the single-line `name:`
-  and `description:` fields, not full frontmatter validity.
+- **Not `claude plugin validate`.** It checks that the frontmatter parses
+  as YAML and has a `name` and `description`, not the other fields' values.
 
 ## When not to use
 
-- **You want to know if a skill's frontmatter is valid** → run
+- **You want to know if Claude Code accepts every frontmatter field** → run
   `claude plugin validate skills/`.
 - **You want a skill's context cost or usage** → run `/skill-doctor`.
 - **The folder is not a skills repo** (no `skills/` folder) → the linter

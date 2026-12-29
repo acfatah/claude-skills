@@ -59,7 +59,7 @@ A reference is fine when it names one of these:
 
 | Code            | Rule                                                        |
 |-----------------|-------------------------------------------------------------|
-| `frontmatter`   | `SKILL.md` has frontmatter with `name` and `description`    |
+| `frontmatter`   | `SKILL.md` has frontmatter with `name` and `description`, and it is valid YAML |
 | `name-mismatch` | Frontmatter `name` equals the folder name                   |
 | `name-rules`    | Only `a-z`, `0-9` and `-`; at most 64 characters; no `claude` or `anthropic` |
 | `skill-readme`  | `README.md` exists next to `SKILL.md`                       |
@@ -68,6 +68,7 @@ A reference is fine when it names one of these:
 
 ```
 skills/alpha/SKILL.md:1  [frontmatter]  frontmatter has no description
+skills/alpha/SKILL.md:3  [frontmatter]  description is not valid YAML; quote the value
 skills/alpha/SKILL.md:2  [name-mismatch]  name "alfa" does not match folder "alpha"
 skills/claude-helper/SKILL.md:2  [name-rules]  name "claude-helper" contains "claude" or "anthropic"
 skills/beta/SKILL.md:1  [skill-readme]  no README.md in skills/beta
@@ -75,6 +76,11 @@ skills/beta/SKILL.md:6  [skill-version]  H1 does not end in vX.Y.Z
 README.md:25  [skill-row]  Skills table has no row linking skills/beta
 ```
 
+- **Valid YAML** means Bun's parser accepts it. The usual cause is an
+  unquoted value with `: ` in it, or one such as `[a] [b]` that goes on
+  after its closing bracket. Tools with a strict parser, such as the skills
+  CLI, skip that skill without a word. A Bun without `Bun.YAML` skips this
+  check.
 - **Name rules** check the frontmatter `name`, or the folder name when the
   frontmatter has none.
 - **Frontmatter** is read line by line: `name:` and `description:` must

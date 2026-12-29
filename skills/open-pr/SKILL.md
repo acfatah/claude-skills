@@ -1,11 +1,11 @@
 ---
 name: open-pr
 description: Open a draft PR from a new worktree - moves the uncommitted changes there with a tagged stash and commits them once, or, when the tree is clean, builds the work agreed in the conversation, one commit per logical change; runs the repo's checks, then pushes and opens the PR through auto-pr
-argument-hint: [topic] [--base <branch>] [--ready]
+argument-hint: "[topic] [--base <branch>] [--ready]"
 disable-model-invocation: true
 ---
 
-# Open PR v1.1.1
+# Open PR v1.1.2
 
 Open a PR from a new worktree: carry the uncommitted changes there and
 commit them, or, when there are none, build the work agreed in this

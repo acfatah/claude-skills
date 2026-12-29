@@ -1,10 +1,10 @@
 ---
 name: unicode-diagrams
-description: One design system for text diagrams - ASCII in chat for the reply-style mod to redraw, glyph tiers (ASCII, Tier 1, Tier 2) for documents, fixed meanings for line styles, status glyphs and UML tokens, templates, a bundled Bun checker for unsafe glyphs, over-width lines and broken boxes, and a generator that draws database tables from a MySQL or Postgres schema dump. Load before drawing any text diagram in chat, however small, including one inside a longer answer: a flowchart, sequence diagram, tree, state machine, timeline, text bar chart, or a UML class, entity-relationship (database schema), component, activity or use case diagram. Also load it for a markdown document when the user asks for a text diagram there.
+description: "One design system for text diagrams - ASCII in chat for the reply-style mod to redraw, glyph tiers (ASCII, Tier 1, Tier 2) for documents, fixed meanings for line styles, status glyphs and UML tokens, templates, a bundled Bun checker for unsafe glyphs, over-width lines and broken boxes, and a generator that draws database tables from a MySQL or Postgres schema dump. Load before drawing any text diagram in chat, however small, including one inside a longer answer: a flowchart, sequence diagram, tree, state machine, timeline, text bar chart, or a UML class, entity-relationship (database schema), component, activity or use case diagram. Also load it for a markdown document when the user asks for a text diagram there."
 allowed-tools: Bash(bun ${CLAUDE_SKILL_DIR}/scripts/check.ts *), Bash(bun ${CLAUDE_SKILL_DIR}/scripts/er.ts *)
 ---
 
-# Unicode Diagrams v1.2.0
+# Unicode Diagrams v1.2.1
 
 Draw every text diagram with the same small set of glyphs and the same
 meanings, then check it with the bundled script before sending it. The
