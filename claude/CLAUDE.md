@@ -138,9 +138,8 @@ What these terms mean:
 ## Drafts
 
 `drafts/` holds deliverables I read, such as PR suggestions. Temporary
-working files go in the harness scratchpad. Existing `.scratch/`
-folders stay as they are. If the repo already tracks a `drafts/`
-directory, ask before using it.
+working files go in the harness scratchpad. If the repo already tracks a
+`drafts/` directory, ask before using it.
 
 Name every new file in `drafts/` with its creation date as a prefix:
 `drafts/<YYYYMMDD>-<topic>.md`, such as
